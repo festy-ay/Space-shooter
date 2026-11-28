@@ -80,3 +80,18 @@ class LevelUpIndicator(WelcomeDisplay):
         super().update(dt)
         if current_time - self.start_time >= self.duration:
             self.kill()
+
+class GameName(pygame.sprite.Sprite):
+    def __init__(self, groups, font: pygame.Font, pos):
+        super().__init__(groups)
+        self.image = font.render("SPACE SHOOTER", True, '#1f751f', '#ffffff')
+        self.rect = self.image.get_frect(center = pos)
+        self.alpha = 0
+        self.reduce_a = False
+
+    def update(self, dt):
+        self.image.set_alpha(self.alpha)
+        if self.alpha <= 255 and not self.reduce_a: self.alpha += 100 * dt
+        else: self.alpha -= 100 * dt; self.reduce_a = True
+
+        if self.alpha < 0: self.kill()

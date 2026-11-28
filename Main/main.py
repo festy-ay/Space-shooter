@@ -458,7 +458,8 @@ Note that if you do not start scoring points from difficulty level 1, the laser 
         self.setup()
         current_time = pygame.time.get_ticks()
         group = pygame.sprite.Group()
-        x = WelcomeDisplay(group, self.welcome_frames, (self.WINDOW_WIDTH // 2, self.WINDOW_HEIGHT // 2))
+        # x = WelcomeDisplay(group, self.welcome_frames, (self.WINDOW_WIDTH // 2, self.WINDOW_HEIGHT // 2))
+        x = GameName(group, self.extra_text_font, (self.WINDOW_WIDTH // 2, self.WINDOW_HEIGHT // 2))
         while pygame.time.get_ticks() - current_time < 5000:
             dt = min(self.clock.tick() / 1000, 0.05)
 
@@ -481,7 +482,7 @@ Note that if you do not start scoring points from difficulty level 1, the laser 
             self.updater()
             await asyncio.sleep(0)
 
-        x.kill()
+        # x.kill()
         self.time_spent = 0
 
     async def run(self):
