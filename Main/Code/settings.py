@@ -17,4 +17,3 @@ RENDER_SCALE = 1.0      # lower (for example 0.6) if the frame rate is poor; the
 SCROLL_SPEED = 0.05     # background scroll in screen heights per second
 SHADER_FILE = "space_bg_blend.frag"
 SHADER_UNIT = WINDOW_HEIGHT_INIT   # window pixels that equal one shader unit
-SHADER_MAX_PIXELS = WINDOW_WIDTH_INIT * WINDOW_HEIGHT_INIT

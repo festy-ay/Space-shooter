@@ -53,20 +53,16 @@ class AnimatedExplosion(pygame.sprite.Sprite):
         except IndexError: self.kill()
 
 class WelcomeDisplay(pygame.sprite.Sprite):
-    def __init__(self, groups, frames, current_time, pos):
+    def __init__(self, groups, frames, pos):
         super().__init__(groups)
         self.frames = frames
         self.frame_index = 0
         self.image = self.frames[self.frame_index]
         self.rect = self.image.get_frect(center = pos)
-        self.duration = 1500
-        self.start_time = current_time
 
-    def update(self, dt, current_time):
+    def update(self, dt):
         self.frame_index += 8 * dt
         self.image = self.frames[int(self.frame_index) % len(self.frames)]
-        if current_time - self.start_time >= self.duration:
-            self.kill()
 
 class LevelUpIndicator(WelcomeDisplay):
     def __init__(self, font, groups, current_time, level, pos):
@@ -76,15 +72,11 @@ class LevelUpIndicator(WelcomeDisplay):
             font.render(text, True, '#ff0000'),
             font.render(text, True, '#ffff00'),
         ]
-        super().__init__(groups, frames, current_time, pos)
-    #     self.frame_index = 0
-    #     self.image = self.frames[self.frame_index]
-    #     self.rect = self.image.get_frect(center = pos)
-    #     self.duration = 1500
-    #     self.start_time = current_time
+        super().__init__(groups, frames, pos)
+        self.duration = 1500
+        self.start_time = current_time
 
-    # def update(self, dt, current_time):
-    #     self.frame_index += 8 * dt
-    #     self.image = self.frames[int(self.frame_index) % len(self.frames)]
-    #     if current_time - self.start_time >= self.duration:
-    #         self.kill()
+    def update(self, dt, current_time):
+        super().update(dt)
+        if current_time - self.start_time >= self.duration:
+            self.kill()

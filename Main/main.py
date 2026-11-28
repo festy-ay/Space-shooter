@@ -123,7 +123,7 @@ void main() { fragColor = texture(tex, uv); }
 
         self.pause_surf = self.extra_text_font.render("     GAME PAUSED!!!\nPress 'ENTER' to resume or esc to exit!", True, (255,150,150), '#003030')
         self.count_surfs = {n: self.extra_text_font.render(str(n), True, (255,150,150), '#003030') for n in (3, 2, 1)}
-        self.welcome_frame = [
+        self.welcome_frames = [
             pygame.transform.rotozoom(pygame.image.load(join(path, 'Images', 'festy_frame2.png')).convert_alpha(), 0, 1.2),
             pygame.transform.rotozoom(pygame.image.load(join(path, 'Images', 'festy_frame1.png')).convert_alpha(), 0, 1.2)
         ]
@@ -185,7 +185,7 @@ Note that if you do not start scoring points from difficulty level 1, the laser 
             for event in pygame.event.get():
                 if not self.IS_WEB and (event.type == pygame.QUIT or (event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE)): pygame.quit(); sys.exit()
                 if (pygame.key.get_pressed()[pygame.K_SPACE] or any(pygame.mouse.get_pressed())) and (pygame.time.get_ticks() - current_time > 2000):
-                    self.clock.tick(); self.running = True; return
+                    self.running = True; await self.welcome_screen(); return
             await asyncio.sleep(0)              # required by pygbag; harmless on desktop
 
     def setup(self, width=WINDOW_WIDTH_INIT):
@@ -201,7 +201,7 @@ Note that if you do not start scoring points from difficulty level 1, the laser 
             # ---------------------------------------------------------------- render targets
             self.WINDOW_WIDTH, self.WINDOW_HEIGHT = pygame.display.get_window_size()
             # never render more shader pixels than the original window had
-            scale = min(RENDER_SCALE, (SHADER_MAX_PIXELS / (self.WINDOW_WIDTH * self.WINDOW_HEIGHT)) ** 0.5)
+            scale = RENDER_SCALE
             rw, rh = max(1, int(self.WINDOW_WIDTH * scale)), max(1, int(self.WINDOW_HEIGHT * scale))
             # rw, rh = int(self.WINDOW_WIDTH * RENDER_SCALE), int(self.WINDOW_HEIGHT * RENDER_SCALE)
 
@@ -310,55 +310,39 @@ Note that if you do not start scoring points from difficulty level 1, the laser 
                 if pygame.key.get_pressed()[pygame.K_SPACE] or any(pygame.mouse.get_pressed()): self.clock.tick(); return
             await asyncio.sleep(0)              # required by pygbag; harmless on desktop
 
-    def draw_background(self, dt, blank: pygame.Color | None = None):
+    def draw_background(self, dt):
         if self.IS_WEB:
-            if not blank:
-                """Draw the tile scrolled down by `offset` pixels. The tile repeats, so any offset works.
+            """Draw the tile scrolled down by `offset` pixels. The tile repeats, so any offset works.
 
-                The tile must be at least as tall as the window (the supplied one is 3x taller)."""
-                self.offset = (self.offset + self.scroll * dt) % self.tile.get_height()
-                tile_h = self.tile.get_height()
-                y = int(self.offset) % tile_h
-                self.screen.blit(self.tile, (0, y - tile_h))      # the copy above: it fills the top part of the screen
-                if y < self.screen.get_height():
-                    self.screen.blit(self.tile, (0, y))           # the copy below: only needed while it is still on screen
-
-                self.all_sprites.draw(self.screen)
-            else: self.screen.fill(blank)
+            The tile must be at least as tall as the window (the supplied one is 3x taller)."""
+            self.offset = (self.offset + self.scroll * dt) % self.tile.get_height()
+            tile_h = self.tile.get_height()
+            y = int(self.offset) % tile_h
+            self.screen.blit(self.tile, (0, y - tile_h))      # the copy above: it fills the top part of the screen
+            if y < self.screen.get_height():
+                self.screen.blit(self.tile, (0, y))           # the copy below: only needed while it is still on screen
 
         else:
-            if not blank:
-                # ---- 1. run the background shader
-                self.bg_prog["time"].value = self.time_spent / 1000
-                self.bg_prog["scroll"].value = (self.scroll[0], self.scroll[1])
+            # ---- 1. run the background shader
+            self.bg_prog["time"].value = self.time_spent / 1000
+            self.bg_prog["scroll"].value = (self.scroll[0], self.scroll[1])
 
-                self.scene_fbo.use()
-                self.ctx.disable(moderngl.BLEND)
-                self.bg_vao.render(moderngl.TRIANGLE_STRIP)
+            self.scene_fbo.use()
+            self.ctx.disable(moderngl.BLEND)
+            self.bg_vao.render(moderngl.TRIANGLE_STRIP)
 
-                # ---- 2. stretch it over the window
-                self.ctx.screen.use()
-                self.scene_tex.use(0)
-                self.blit_vao.render(moderngl.TRIANGLE_STRIP)
+            # ---- 2. stretch it over the window
+            self.ctx.screen.use()
+            self.scene_tex.use(0)
+            self.blit_vao.render(moderngl.TRIANGLE_STRIP)
 
-                # ---- 3. draw the "game" with normal pygame calls on a transparent layer
-                self.overlay.fill((0, 0, 0, 0))
-                self.all_sprites.draw(self.overlay)
-            else: self.overlay.fill(blank)
+            # ---- 3. draw the "game" with normal pygame calls on a transparent layer
+            self.overlay.fill((0, 0, 0, 0))
 
-    def displayer(
-            self,
-            text: pygame.Surface,
-            rect: pygame.FRect,
-            draw_rect: tuple[pygame.Color, tuple[int,int], tuple[int,int], int, int] | None = None
-            ):
+    def updater(self):
         if self.IS_WEB:
-            if draw_rect: pygame.draw.rect(self.screen, draw_rect[0], rect.inflate(*draw_rect[1]).move(*draw_rect[2]), draw_rect[3], draw_rect[4])
-            self.screen.blit(text, rect)
             pygame.display.flip()
         else:
-            if draw_rect: pygame.draw.rect(self.overlay, draw_rect[0], rect.inflate(*draw_rect[1]).move(*draw_rect[2]), draw_rect[3], draw_rect[4])
-            self.overlay.blit(text, rect)
             self.overlay_tex.write(pygame.image.tobytes(self.overlay, "RGBA", True))
             self.ctx.enable(moderngl.BLEND)
             self.ctx.blend_func = moderngl.SRC_ALPHA, moderngl.ONE_MINUS_SRC_ALPHA
@@ -381,7 +365,9 @@ Note that if you do not start scoring points from difficulty level 1, the laser 
         # 1. wait for ENTER
         surf = self.pause_surf
         rect = surf.get_frect(center=(self.WINDOW_WIDTH / 2, self.WINDOW_HEIGHT / 2))
-        self.displayer(surf, rect, ('#003030', (20,15), (0,-1.5), 0, 20))
+        pygame.draw.rect(self.layer, '#003030', rect.inflate(20,15).move(0,-1.5), 0, 20)
+        self.layer.blit(surf, rect)
+        self.updater()
         while True:
             r = poll()
             if r == 'quit': return True
@@ -396,7 +382,9 @@ Note that if you do not start scoring points from difficulty level 1, the laser 
             self.draw_background(0)
             surf = self.count_surfs[(remaining + 999) // 1000]
             rect = surf.get_frect(center=(self.WINDOW_WIDTH / 2, self.WINDOW_HEIGHT / 2))
-            self.displayer(surf, rect, ('#003030', (20,15), (0,-1.5), 0, 20))
+            pygame.draw.rect(self.layer, '#003030', rect.inflate(20,15).move(0,-1.5), 0, 20)
+            self.layer.blit(surf, rect)
+            self.updater()
             self.clock.tick(30)
             await asyncio.sleep(0)
 
@@ -424,7 +412,9 @@ Note that if you do not start scoring points from difficulty level 1, the laser 
             if self.player.life == 0:
                 text = self.extra_text_font.render('     GAME OVER!!!\nPress space to restart or esc to exit!', True, (255, 150, 150), '#003030')
                 rect = text.get_frect(center = (self.WINDOW_WIDTH / 2, self.WINDOW_HEIGHT / 2))
-                self.displayer(text, rect, ('#003030', (20,15), (0,-1.5), 0, 20))
+                pygame.draw.rect(self.layer, '#003030', rect.inflate(20,15).move(0,-1.5), 0, 20)
+                self.layer.blit(text, rect)
+                self.updater()
 
                 while True:
                     for event in pygame.event.get():
@@ -434,7 +424,9 @@ Note that if you do not start scoring points from difficulty level 1, the laser 
                             return True
                         if not self.IS_WEB and event.type in (pygame.VIDEORESIZE, pygame.WINDOWSIZECHANGED):
                             self.setup(); self.player.rect.centery = self.WINDOW_HEIGHT - 30
-                            self.displayer(text, rect, ('#003030', (20,15), (0,-1.5), 0, 20))
+                            pygame.draw.rect(self.layer, '#003030', rect.inflate(20,15).move(0,-1.5), 0, 20)
+                            self.layer.blit(text, rect)
+                            self.updater()
 
                     await asyncio.sleep(0)              # required by pygbag; harmless on desktop
 
@@ -462,11 +454,41 @@ Note that if you do not start scoring points from difficulty level 1, the laser 
                 AnimatedExplosion(self.meteor_explosoin_frames, laser.rect.midtop, self.all_sprites)
                 if hasattr(self, 'explosion_sound'): self.explosion_sound.play()
 
+    async def welcome_screen(self):
+        self.setup()
+        current_time = pygame.time.get_ticks()
+        group = pygame.sprite.Group()
+        x = WelcomeDisplay(group, self.welcome_frames, (self.WINDOW_WIDTH // 2, self.WINDOW_HEIGHT // 2))
+        while pygame.time.get_ticks() - current_time < 5000:
+            dt = min(self.clock.tick() / 1000, 0.05)
+
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT or (event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE): return True
+                if not self.IS_WEB and event.type in (pygame.VIDEORESIZE, pygame.WINDOWSIZECHANGED):
+                    self.setup(); self.player.rect.centery = self.WINDOW_HEIGHT - 30
+
+            if self.IS_WEB:
+                self.scroll = 220
+            else:
+                self.scroll[1] += SCROLL_SPEED * 15 * dt
+                
+            group.update(dt)
+            self.all_sprites.update(dt, self.time_spent)
+            self.time_spent = pygame.time.get_ticks()
+            self.draw_background(dt)
+            self.all_sprites.draw(self.layer)
+            group.draw(self.layer)
+            self.updater()
+            await asyncio.sleep(0)
+
+        x.kill()
+        self.time_spent = 0
+
     async def run(self):
         self.setup(); self.reference_time = pygame.time.get_ticks()
         if not self.IS_WEB: self.player.rect.centery = self.WINDOW_HEIGHT - 30
         while self.running:
-            dt = min(self.clock.tick(60) / 1000, 0.05)
+            dt = min(self.clock.tick() / 1000, 0.05)
             self.time_spent = pygame.time.get_ticks() - self.reference_time
 
             # set game dificulty
@@ -531,10 +553,12 @@ Game time: {(self.time_spent / 1000) / 60:.2f}mins   Dificulty level: {self.difi
 Player Level: {self.player.level if self.player.level != 10 else 'max'}   Score: {self.kills}
 """
             self.draw_background(dt)
+            self.all_sprites.draw(self.layer)
             x = (self.WINDOW_WIDTH // 2) - (self.player.life * 10)
             for i in range(self.player.life):
                 self.layer.blit(self.player_life_frames, (x + (i * 25), self.WINDOW_HEIGHT - 25))
-            self.displayer(self.font.render(game_text, True, "#eaff00"), (12, 10))
+            self.layer.blit(self.font.render(game_text, True, "#eaff00"), (12, 10))
+            self.updater()
 
             await asyncio.sleep(0) # required by pygbag; harmless on desktop
 
@@ -579,7 +603,9 @@ async def main():
                     game.stop_all_audio(); game.screen.fill("#000000"); pygame.display.update(); break
                 else:
                     pygame.quit(); break
-            game.draw_background(None, "#000000"); game.displayer(game.extra_text_font.render('Loading...', True, '#ffff00'), (game.WINDOW_WIDTH // 2, game.WINDOW_HEIGHT // 2))
+            surf = game.extra_text_font.render('Loading...', True, '#ffff00')
+            rect = surf.get_frect(center = (game.WINDOW_WIDTH // 2, game.WINDOW_HEIGHT // 2))
+            game.layer.fill("#000000"); game.layer.blit(surf, rect)
             game.reset()
             pygame.time.wait(500)
             await asyncio.sleep(0.5)

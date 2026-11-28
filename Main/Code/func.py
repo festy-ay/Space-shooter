@@ -36,7 +36,7 @@ def draw_log(screen: pygame.Surface, log_lines=log_lines):
         y += 24
         for event in pygame.event.get():
             if event.type == pygame.QUIT: sys.exit()
-    screen.displayer(pygame.Surface((0,0)), (0,0))
+    screen.updater()
 
 async def get_assets(url, display):
     if IS_WEB:
