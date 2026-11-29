@@ -9,12 +9,8 @@ else: import platform
 
 
 if not pygame.font.get_init(): pygame.font.init()
-log_font = pygame.font.Font(join(path,'Font', 'DejaVuSans.ttf'), 20)
 log_lines = []
 end_prev_state = ''
-
-def clear_log(logs=log_lines):
-    logs.clear()
 
 # Generated using google.com/ai and modified
 def log(text, display, flush=False, log_lines=log_lines):
@@ -32,10 +28,12 @@ def log(text, display, flush=False, log_lines=log_lines):
 def draw_log(screen: pygame.Surface, log_lines=log_lines):
     y = 10
     for line in log_lines:
-        screen.layer.blit(log_font.render(line.strip(), True, (255, 255, 255)), (10, y))
+        screen.layer.blit(screen.font.render(line.strip(), True, (255, 255, 255)), (10, y))
         y += 24
         for event in pygame.event.get():
-            if event.type == pygame.QUIT: sys.exit()
+            if event.type == pygame.QUIT and not IS_WEB: pygame.quit(); sys.exit()
+            if not IS_WEB and event.type in (pygame.VIDEORESIZE, pygame.WINDOWSIZECHANGED):
+                screen.setup()
     screen.updater()
 
 async def get_assets(url, display):
@@ -99,10 +97,10 @@ async def get_assets(url, display):
                         # Create visual progress bar layout: [████████░░░░░░░░] 50.0%
                         bar = '█' * filled_length + '░' * (bar_length - filled_length)
                         # \r forces the cursor to return to the start of the line
-                        log(f"\r[{bar}] {percent*100:.1f}% ({downloaded / (1024*1024):.1f} MB/{total_size / (1024*1024):.1f} MB)", display, flush=True)
+                        log(f"\r[{bar}] {percent*100:.1f}% ({downloaded / (1024):.1f} KB/{total_size / (1024):.1f} KB)", display, flush=True)
                     else:
                         # Fallback if server doesn't provide file size
-                        log(f"\rDownloaded: {downloaded / (1024*1024):.1f} MB...", display, flush=True)
+                        log(f"\rDownloaded: {downloaded / (1024):.1f} KB...", display, flush=True)
                 
                 log(f"\nSuccessfully loaded {file_name} into memeory!", display)
                 audio_bytes = audio_byte_stream.getvalue()

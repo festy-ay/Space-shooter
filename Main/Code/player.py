@@ -57,7 +57,6 @@ class Player(pygame.sprite.Sprite):
         else: self.rect.centerx += self.direction.x * self.speed * dt
         self.rect.centerx = max(0, min(self.rect.centerx, pygame.display.get_window_size()[0]))
 
-
     def animate(self, dt):
         # animate
         self.frame_index += 10 * dt
