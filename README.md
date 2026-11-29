@@ -39,6 +39,21 @@ The background used in the game is written in GLSL shader language (see [here](M
 For more info on the shader, [see my chat with Claude](https://claude.ai/share/d2a5e625-3a61-4e1f-a789-8899c3d718e4) or browse online for more resources.
 And plese do not that I have limited knowledge on bias and content sharing online so a comment telling me about anything I shared or said that isn't meant to be so would help 🙏
 
+## Game Controls
+This game works on devices that accept touch screen input and/or mouse input
+
+To move the spaceship horizontally, you either use the 'A' and 'D' keys, Left and Right Arrow keys, or you move the mouse cursor.
+If keys were initially used to move the spaceship then the cursor would have to be moved to the horizontal position of the spaceship to continue using the mouse pointer.
+
+To accelerate you either clock on the left Ctrl key, the 'W' key, Up Arrow key or you Right click.
+Note that accelerating only increases the scroll speed of the background and doesn't affect the speed of the sprites.
+
+To exit the game you either close the window (for the desktop versions) or you close the browser tab (for the online version), or you press the escape key.
+
+To pause the game, you can either press the Return (or Enter) key, or you press the pause button at the bottom right of the screen. However to unpause the game you either click anywhere on the screen (it does not have to be the button) or you press the space bar on your keyboard.
+
+Touch inputs in pygame are recieved as continous clicks and pointer movement. Consequentially, the spaceship can move left and right while continously shooting and you can press the pause button to pause the game and touch anywhere on the screen to unpause it. However, you cannot accelerate sine touch inputs are recieved in pygame as left clicks.
+
 ## Demo
 ![Game Online Demo](Screenshots/Demo.png)
 

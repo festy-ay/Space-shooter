@@ -16,7 +16,6 @@ class Player(pygame.sprite.Sprite):
 
         # movement
         self.direction = pygame.Vector2()
-        self.speed = 500
         self.collision_sprites = collision_sprites
 
         # cooldowm
@@ -54,7 +53,7 @@ class Player(pygame.sprite.Sprite):
         if self.direction.x: self.mouse = False
         elif round(mouse * 2, -2) == round(self.rect.x * 2, -2): self.mouse = True
         if self.mouse: self.rect.centerx = mouse
-        else: self.rect.centerx += self.direction.x * self.speed * dt
+        else: self.rect.centerx += self.direction.x * 500 * dt
         self.rect.centerx = max(0, min(self.rect.centerx, pygame.display.get_window_size()[0]))
 
     def animate(self, dt):

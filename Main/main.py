@@ -22,10 +22,6 @@ class Game():
             self.tile_files = TILE_FILES
 
             self.layer = pygame.display.set_mode((WINDOW_WIDTH_INIT, WINDOW_HEIGHT_INIT))
-            self.clock = pygame.time.Clock()
-            self.font = log_font
-            self.running = False
-            pygame.mouse.set_cursor(pygame.SYSTEM_CURSOR_CROSSHAIR)
 
             self.scroll = 220
             self.offset = 0.0
@@ -41,10 +37,6 @@ class Game():
             pygame.display.set_mode((WINDOW_WIDTH_INIT, WINDOW_HEIGHT_INIT), pygame.OPENGL | pygame.DOUBLEBUF | pygame.RESIZABLE)
             pygame.display.set_caption("Random space background")
             self.ctx = moderngl.create_context()
-            self.clock = pygame.time.Clock()
-            self.font = pygame.font.Font(join(path,'Font', 'DejaVuSans.ttf'), 20)
-            self.running = False
-            pygame.mouse.set_cursor(pygame.SYSTEM_CURSOR_CROSSHAIR)
 
             # ---------------------------------------------------------------- shaders
             VERT = """
@@ -92,7 +84,12 @@ void main() { fragColor = texture(tex, uv); }
         self.extra_text_font = pygame.font.Font(join(path,'Font', 'DejaVuSans.ttf'), 70)
         self.extra_text_duration = 0
         self.extra_text_colour = '#ffff00'
+
         self.WINDOW_WIDTH = WINDOW_WIDTH_INIT; self.WINDOW_HEIGHT = WINDOW_HEIGHT_INIT
+        self.clock = pygame.time.Clock()
+        self.font = pygame.font.Font(join(path,'Font', 'DejaVuSans.ttf'), 20)
+        self.running = False
+        pygame.mouse.set_cursor(pygame.SYSTEM_CURSOR_CROSSHAIR)
 
         # sprites
         self.all_sprites = pygame.sprite.Group()
@@ -159,6 +156,7 @@ Note that if you do not start scoring points from difficulty level 1, the laser 
         ]
         self.pause_button = pygame.transform.rotozoom(pygame.image.load(join(path, 'Images', 'pause.png')), 0, 0.15)
         self.pause_button_rect = self.pause_button.get_frect(center = (0,0))
+        self.progress = 0
 
         if not self.IS_WEB: self.setup()
 
@@ -200,40 +198,35 @@ Note that if you do not start scoring points from difficulty level 1, the laser 
             self.ctx.screen.viewport = (0, 0, self.WINDOW_WIDTH, self.WINDOW_HEIGHT)
 
     async def url_get(self, url:str):
+        file_name = url.split('/')[-1]
+        file_type = file_name.split('.')[-1]
+        audio, photo = ['wav', 'ogg'], ['png', 'jpeg']
         if self.IS_WEB:
-            file_name = url.split('/')[-1]
-            file_type = file_name.split('.')[-1]
-            audio, photo = ['wav', 'ogg'], ['png', 'jpeg']
 
             buffer = await get_assets(url, self)
             if hasattr(buffer, "seek"):
                 buffer.seek(0)
             data = buffer.read() if hasattr(buffer, "read") else bytes(buffer)
-            log(f"bytes: {len(data)}", self)
 
             path = os.path.join(tempfile.gettempdir(), file_name)
             with open(path, "wb") as f:
                 f.write(data)
-            log(f"saved to {path}", self)
+            self.log(f"saved to {path}")
 
             try:
                 if file_type in audio:
                     return pygame.mixer.Sound(path)
                 elif file_type in photo:
                     surf = pygame.image.load(path)
-                    log(f"image loaded {surf.get_size()}", self)
+                    self.log(f"image loaded {surf.get_size()}")
                     return surf.convert_alpha()
                 else:
                     return io.BytesIO(data)
             except Exception as e:
-                log(f"load failed: {type(e).__name__} {e}", self)
+                self.log(f"load failed: {type(e).__name__} {e}", error=True)
                 raise
 
         else:
-            file_name = url.split('/')[-1]
-            file_type = file_name.split('.')[-1]
-            audio, photo = ['wav', 'ogg', '.mp3'], ['png', 'jpeg']
-
             buffer = await get_assets(url, self)
             if file_type in audio: return pygame.mixer.Sound(buffer)
             elif file_type in photo: return pygame.image.load(buffer, file_name).convert_alpha()
@@ -244,40 +237,40 @@ Note that if you do not start scoring points from difficulty level 1, the laser 
         try:
             self.laser_surf = await self.url_get('https://raw.githubusercontent.com/clear-code-projects/5games/main/space%20shooter/images/laser.png')
         except Exception as e:
-            log(f'Error importing laser.png: {type(e).__name__}', self); error = True
+            self.log(f'Error importing laser.png: {type(e).__name__}', error=True); error = True
 
         # Sounds
-        log("Initializing pygame mixer...", self, False)
+        self.log("Initializing pygame mixer...")
         pygame.mixer.init()
 
         try:
             self.laser_sound = await self.url_get('https://raw.githubusercontent.com/clear-code-projects/5games/main/space%20shooter/audio/laser.wav')
         except Exception as e:
-            log(f'Error importing laser.wav: {type(e).__name__}', self); error = True
+            self.log(f'Error importing laser.wav: {type(e).__name__}', error=True); error = True
         else: self.laser_sound.set_volume(0.5)
 
         try:
             self.explosion_sound = await self.url_get('https://raw.githubusercontent.com/clear-code-projects/5games/main/space%20shooter/audio/explosion.wav')
         except Exception as e:
-            log(f'Error importing explosion_sound.wav: {type(e).__name__}', self); error = True
+            self.log(f'Error importing explosion_sound.wav: {type(e).__name__}', error=True); error = True
         else: self.explosion_sound.set_volume(0.5)
 
         try:
             self.damage_sound = await self.url_get('https://raw.githubusercontent.com/clear-code-projects/5games/main/space%20shooter/audio/damage.ogg')
         except Exception as e:
-            log(f'Error importing damage_sound.ogg: {type(e).__name__}', self); error = True
+            self.log(f'Error importing damage_sound.ogg: {type(e).__name__}', error=True); error = True
         else: self.damage_sound.set_volume(0.5)
 
         try:
             self.game_music = await self.url_get('https://raw.githubusercontent.com/clear-code-projects/5games/main/space%20shooter/audio/game_music.wav')
         except Exception as e:
-            log(f"Error importing game_music.wav: {type(e).__name__}", self); error = True
+            self.log(f"Error importing game_music.wav: {type(e).__name__}", error=True); error = True
         else: self.game_music.set_volume(0.3)
 
-        if error: log("Restart the game to download assets or continue without some assets...", self)
+        if error: self.log("Restart the game to download assets or continue without some assets..."); pygame.time.wait(600)
 
         # After imports, let there be a response before the game starts
-        log('Click or press space to begin...', self)
+        self.log('Click or press space to begin...')
         while not self.running:
             for event in pygame.event.get():
                 if not self.IS_WEB and event.type == pygame.QUIT or (event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE): pygame.quit(); sys.exit()
@@ -499,12 +492,12 @@ Note that if you do not start scoring points from difficulty level 1, the laser 
             mouse = pygame.mouse.get_pressed()
             accelerate = keys[pygame.K_UP] or keys[pygame.K_LCTRL] or keys[pygame.K_w] or mouse[2]
             if self.IS_WEB:
-                if accelerate and not self.accelerated: self.scroll = 500; self.accelerated = True; self.player.speed += 100
-                elif not accelerate and self.accelerated: self.accelerated = False; self.player.speed -= 100; self.scroll = 220
+                if accelerate and not self.accelerated: self.scroll = 500; self.accelerated = True
+                elif not accelerate and self.accelerated: self.accelerated = False; self.scroll = 220
             else:
                 boost = 15.0 + 40.0 * (1 if accelerate else 0)
-                if accelerate and not self.accelerated: self.accelerated = True; self.player.speed += 100
-                elif not accelerate and self.accelerated: self.accelerated = False; self.player.speed -= 100
+                if accelerate and not self.accelerated: self.accelerated = True
+                elif not accelerate and self.accelerated: self.accelerated = False
 
                 self.scroll[1] += SCROLL_SPEED * boost * dt
                 self.scroll[0] += ((1 if self.mouse_rel_movement > 0 else 0) - (1 if self.mouse_rel_movement < 0 else 0)) * dt if self.dificulty == 'max' else 0
@@ -540,7 +533,7 @@ Press 'Enter' or click the pause icon to pause the game"""
             x = 12
             for i in range(self.player.life): self.layer.blit(self.player_life_frames, (x + (i * 25), 10))
             level = self.font.render(f"Player Level: {self.player.level if self.player.level != 10 else 'max'}", True, '#ffff00', '#505050')
-            rect = level.get_frect(center = (self.WINDOW_WIDTH / 2, self.WINDOW_HEIGHT - 50))
+            rect = level.get_frect(center = (self.WINDOW_WIDTH / 2, self.WINDOW_HEIGHT - 20))
             pygame.draw.rect(self.layer, '#505050', rect.inflate(20,15).move(0,-1.5), 0, 20)
             self.layer.blit(level, rect)
             self.layer.blit(self.font.render(game_text, True, "#eaff00"), (12, 30))
@@ -548,7 +541,7 @@ Press 'Enter' or click the pause icon to pause the game"""
             self.layer.blit(score, score.get_frect(topright = (self.WINDOW_WIDTH - 20, 20)))
             self.pause_button_rect.bottomright = (self.WINDOW_WIDTH - 20, self.WINDOW_HEIGHT - 20)
             self.layer.blit(self.pause_button, self.pause_button_rect)
-            self.layer.blit(self.font.render(f"{self.clock.get_fps():.0f} fps", True, '#ffff00'), (12, self.WINDOW_HEIGHT - 20))
+            self.layer.blit(self.font.render(f"{self.clock.get_fps():.0f} fps", True, '#ffff00'), (12, self.WINDOW_HEIGHT - 30))
 
             self.updater()
 
@@ -585,20 +578,23 @@ Press 'Enter' or click the pause icon to pause the game"""
         pygame.time.set_timer(self.meteor_event, self.meteor_time)
         pygame.time.set_timer(self.orb_event, self.orb_time)
 
-    def log_display(self, text, progress):
+    def log(self, text, progress=0, error=False):
+        self.progress = progress if progress else self.progress
         self.layer.fill('#303030')
-        surf = self.font.render('Loading Game')
-        rect = surf.get_frect()
+        surf = self.extra_text_font.render('Loading Game...', False, '#30ff20')
+        rect = surf.get_frect(center = (self.WINDOW_WIDTH / 2, (self.WINDOW_HEIGHT / 1.5) - 50))
         self.layer.blit(surf,rect)
-        line_length = 10
+        line_length = progress * 20
         line = pygame.Surface((line_length, 10), pygame.SRCALPHA)
         line.fill('#ffffff')
         line_left = pygame.Surface((line_length, 10))
         line_left.fill('#888888')
         self.layer.blit(self.surf)
-        self.layer.blit(line, (200, self.WINDOW_WIDTH / 1.5))
-        self.layer.blit(line_left, (line_length + 200, self.WINDOW_WIDTH / 1.5))
-        
+        self.layer.blit(line, (200, self.WINDOW_HEIGHT / 1.5))
+        self.layer.blit(line_left, (line_length + 200, self.WINDOW_HEIGHT / 1.5))
+        self.layer.blit(self.font.render(text, ()))
+
+
         self.updater()
 
 async def main():
@@ -607,8 +603,7 @@ async def main():
         await game.welcome_screen()
         while True:
             if await game.run():
-                if sys.platform == "emscripten":
-                    game.stop_all_audio(); game.screen.fill("#000000"); pygame.display.update(); break
+                if sys.platform == "emscripten": game.stop_all_audio(); game.screen.fill("#000000"); pygame.display.update(); break
                 else: pygame.quit(); break
 
             if not game.IS_WEB: game.setup()
