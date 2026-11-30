@@ -66,6 +66,25 @@ void main() { fragColor = texture(tex, uv); }
             quad = self.ctx.buffer(np.array([-1, -1, 1, -1, -1, 1, 1, 1], dtype="f4").tobytes())
             self.bg_vao = self.ctx.vertex_array(self.bg_prog, [(quad, "2f", "in_pos")])
             self.blit_vao = self.ctx.vertex_array(self.blit_prog, [(quad, "2f", "in_pos")])
+            OVERLAY_VERT = """
+#version 330
+in vec2 in_pos;
+out vec2 uv;
+void main() {
+    uv = vec2(in_pos.x * 0.5 + 0.5, 0.5 - in_pos.y * 0.5);   // flipped: pygame's first row is the top
+    gl_Position = vec4(in_pos, 0.0, 1.0);
+}
+"""
+            OVERLAY_FRAG = """
+#version 330
+uniform sampler2D tex;
+in vec2 uv;
+out vec4 fragColor;
+void main() { fragColor = texture(tex, uv).bgra; }           // pygame stores pixels as B, G, R, A
+"""
+            self.overlay_prog = self.ctx.program(vertex_shader=OVERLAY_VERT, fragment_shader=OVERLAY_FRAG)
+            self.overlay_prog["tex"].value = 0
+            self.overlay_vao = self.ctx.vertex_array(self.overlay_prog, [(quad, "2f", "in_pos")])
 
             self.scroll = [0.0, 0.0]
             self.mouse_rel_movement = 0
@@ -156,18 +175,13 @@ Note that if you do not start scoring points from difficulty level 1, the laser 
         ]
         self.pause_button = pygame.transform.rotozoom(pygame.image.load(join(path, 'Images', 'pause.png')), 0, 0.15)
         self.pause_button_rect = self.pause_button.get_frect(center = (0,0))
-        self.progress = 0
 
         if not self.IS_WEB: self.setup()
 
     def setup(self, width=WINDOW_WIDTH_INIT):
         if self.IS_WEB:
-            """Load the background tile and scale it to the window width (once, at start-up)."""
-            tile = pygame.image.load(choice(self.tile_files)).convert()           # convert() makes blitting much faster
-            if tile.get_width() != width:
-                scale = width / tile.get_width()
-                tile = pygame.transform.smoothscale(tile, (width, round(tile.get_height() * scale)))
-            self.tile = tile
+            self.tile = choice(self.tiles)
+            self.offset = uniform(0, self.tile.get_height())
 
         else:
             # ---------------------------------------------------------------- render targets
@@ -203,7 +217,7 @@ Note that if you do not start scoring points from difficulty level 1, the laser 
         audio, photo = ['wav', 'ogg'], ['png', 'jpeg']
         if self.IS_WEB:
 
-            buffer = await get_assets(url, self)
+            buffer = await get_assets(url, self.log)
             if hasattr(buffer, "seek"):
                 buffer.seek(0)
             data = buffer.read() if hasattr(buffer, "read") else bytes(buffer)
@@ -227,7 +241,7 @@ Note that if you do not start scoring points from difficulty level 1, the laser 
                 raise
 
         else:
-            buffer = await get_assets(url, self)
+            buffer = await get_assets(url, self.log)
             if file_type in audio: return pygame.mixer.Sound(buffer)
             elif file_type in photo: return pygame.image.load(buffer, file_name).convert_alpha()
             else: return buffer
@@ -237,7 +251,7 @@ Note that if you do not start scoring points from difficulty level 1, the laser 
         try:
             self.laser_surf = await self.url_get('https://raw.githubusercontent.com/clear-code-projects/5games/main/space%20shooter/images/laser.png')
         except Exception as e:
-            self.log(f'Error importing laser.png: {type(e).__name__}', error=True); error = True
+            self.log(f'Error importing laser.png: {type(e).__name__}\n{e}', error=True); error = True
 
         # Sounds
         self.log("Initializing pygame mixer...")
@@ -246,36 +260,43 @@ Note that if you do not start scoring points from difficulty level 1, the laser 
         try:
             self.laser_sound = await self.url_get('https://raw.githubusercontent.com/clear-code-projects/5games/main/space%20shooter/audio/laser.wav')
         except Exception as e:
-            self.log(f'Error importing laser.wav: {type(e).__name__}', error=True); error = True
+            self.log(f'Error importing laser.wav: {type(e).__name__}\n{e}', error=True); error = True
         else: self.laser_sound.set_volume(0.5)
 
         try:
             self.explosion_sound = await self.url_get('https://raw.githubusercontent.com/clear-code-projects/5games/main/space%20shooter/audio/explosion.wav')
         except Exception as e:
-            self.log(f'Error importing explosion_sound.wav: {type(e).__name__}', error=True); error = True
+            self.log(f'Error importing explosion_sound.wav: {type(e).__name__}\n{e}', error=True); error = True
         else: self.explosion_sound.set_volume(0.5)
 
         try:
             self.damage_sound = await self.url_get('https://raw.githubusercontent.com/clear-code-projects/5games/main/space%20shooter/audio/damage.ogg')
         except Exception as e:
-            self.log(f'Error importing damage_sound.ogg: {type(e).__name__}', error=True); error = True
+            self.log(f'Error importing damage_sound.ogg: {type(e).__name__}\n{e}', error=True); error = True
         else: self.damage_sound.set_volume(0.5)
 
         try:
             self.game_music = await self.url_get('https://raw.githubusercontent.com/clear-code-projects/5games/main/space%20shooter/audio/game_music.wav')
         except Exception as e:
-            self.log(f"Error importing game_music.wav: {type(e).__name__}", error=True); error = True
+            self.log(f"Error importing game_music.wav: {type(e).__name__}\n{e}", error=True); error = True
         else: self.game_music.set_volume(0.3)
 
-        if error: self.log("Restart the game to download assets or continue without some assets..."); pygame.time.wait(600)
-
-        # After imports, let there be a response before the game starts
-        self.log('Click or press space to begin...')
+        n = 0; dot = '.' * n; x = pygame.time.get_ticks()
         while not self.running:
-            for event in pygame.event.get():
-                if not self.IS_WEB and event.type == pygame.QUIT or (event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE): pygame.quit(); sys.exit()
-                if pygame.key.get_pressed()[pygame.K_SPACE] or any(pygame.mouse.get_pressed()): self.clock.tick(); return
+            # After imports, let there be a response before the game starts
+            if error: self.log("Restart the game to download assets or continue without some assets!\nClick or press space to begin" + dot); pygame.time.wait(600)
+            else: self.log('Click or press space to begin' + dot)
+            if (pygame.time.get_ticks() - x) >= 100: n = (n + 1) % 4; dot = '.' * int(n)
+            if pygame.key.get_pressed()[pygame.K_SPACE] or any(pygame.mouse.get_just_pressed()): self.clock.tick(); return
             await asyncio.sleep(0)              # required by pygbag; harmless on desktop
+
+    def load_tiles(self):
+        self.tiles = []
+        for f in self.tile_files:
+            tile = pygame.image.load(f).convert()
+            if tile.get_width() != WINDOW_WIDTH_INIT:
+                tile = pygame.transform.smoothscale(tile, (WINDOW_WIDTH_INIT, round(tile.get_height() * WINDOW_WIDTH_INIT / tile.get_width())))
+            self.tiles.append(tile)
 
     def draw_background(self, dt):
         if self.IS_WEB:
@@ -314,7 +335,7 @@ Note that if you do not start scoring points from difficulty level 1, the laser 
             self.ctx.enable(moderngl.BLEND)
             self.ctx.blend_func = moderngl.SRC_ALPHA, moderngl.ONE_MINUS_SRC_ALPHA
             self.overlay_tex.use(0)
-            self.blit_vao.render(moderngl.TRIANGLE_STRIP)
+            self.overlay_vao.render(moderngl.TRIANGLE_STRIP)
             pygame.display.flip()
 
     async def pause_game(self):
@@ -421,16 +442,42 @@ Note that if you do not start scoring points from difficulty level 1, the laser 
                 if hasattr(self, 'explosion_sound'): self.explosion_sound.play()
 
     async def welcome_screen(self):
-        # await self.imports()
+        group = pygame.sprite.Group()
+        x = WelcomeDisplay(group, self.welcome_frames, (self.WINDOW_WIDTH / 2, self.WINDOW_HEIGHT / 2))
+        current_time = pygame.time.get_ticks()
+        while pygame.time.get_ticks() - current_time < 4000:
+            dt = min(self.clock.tick() / 1000, 0.05)
+
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT and not self.IS_WEB: pygame.quit(); sys.exit()
+                if not self.IS_WEB and event.type in (pygame.VIDEORESIZE, pygame.WINDOWSIZECHANGED):
+                    self.setup(); self.player.rect.centery = self.WINDOW_HEIGHT - 30
+
+            if self.IS_WEB: self.scroll = 220
+            else: self.scroll[1] += SCROLL_SPEED * 15 * dt
+
+            self.layer.fill('#303030')
+            group.update(dt, (self.WINDOW_WIDTH / 2, self.WINDOW_HEIGHT / 2))
+            group.draw(self.layer)
+
+            self.updater()
+            await asyncio.sleep(0)
+        x.kill()
+
+        if self.IS_WEB:
+            self.log("Loading backgrounds...")
+            await asyncio.sleep(0)
+            self.load_tiles()
+
+
+        await self.imports()
         if not hasattr(self, 'laser_surf'): self.laser_surf = pygame.Surface((5, 50), pygame.SRCALPHA); self.laser_surf.fill("#f0a0f0")
         if hasattr(self, 'game_music'): self.game_music.play(-1)
 
         if not self.IS_WEB: self.setup(); self.player.rect.centery = self.WINDOW_HEIGHT - 30
-        group = pygame.sprite.Group()
         text1 = self.font.render("            Welcome to Space Shooter by festy-Ay!\n" + self.info + "\n                Enjoy the Game!", True, '#ffff00')
         text = self.extra_text_font.render('Click to continue...', True, '#ffff00')
-        GameName(group, self.icon, (self.WINDOW_WIDTH / 2, self.WINDOW_HEIGHT / 2))
-        x = None; y = True
+        GameName(group, self.icon, (self.WINDOW_WIDTH / 2, self.WINDOW_HEIGHT / 2)); x = None
         while not self.running:
             dt = min(self.clock.tick() / 1000, 0.05)
 
@@ -439,11 +486,8 @@ Note that if you do not start scoring points from difficulty level 1, the laser 
                 if not self.IS_WEB and event.type in (pygame.VIDEORESIZE, pygame.WINDOWSIZECHANGED):
                     self.setup(); self.player.rect.centery = self.WINDOW_HEIGHT - 30
 
-            if not group: x = WelcomeDisplay(group, self.welcome_frames, (self.WINDOW_WIDTH / 2, self.WINDOW_HEIGHT / 2))
-            if x and any(pygame.mouse.get_just_pressed()) and y:
-                x.kill(); y = False
-                x = WelcomeDisplay(group, [text1], (self.WINDOW_WIDTH / 2, self.WINDOW_HEIGHT / 2))
-            elif x and any(pygame.mouse.get_just_pressed()) and not y: self.running = True
+            if not group: x = WelcomeDisplay(group, [text1], (self.WINDOW_WIDTH / 2, self.WINDOW_HEIGHT / 2))
+            elif x and any(pygame.mouse.get_just_pressed()): self.running = True
 
             if self.IS_WEB: self.scroll = 220
             else: self.scroll[1] += SCROLL_SPEED * 15 * dt
@@ -460,8 +504,8 @@ Note that if you do not start scoring points from difficulty level 1, the laser 
             await asyncio.sleep(0)
 
     async def run(self):
-        self.setup(); self.reference_time = pygame.time.get_ticks()
-        if not self.IS_WEB: self.player.rect.centery = self.WINDOW_HEIGHT - 30
+        self.reference_time = pygame.time.get_ticks()
+        if  self.player.rect.centery != self.WINDOW_HEIGHT - 30: self.player.rect.centery = self.WINDOW_HEIGHT - 30
         while self.running:
             dt = min(self.clock.tick() / 1000, 0.05)
             self.time_spent = pygame.time.get_ticks() - self.reference_time
@@ -507,7 +551,7 @@ Note that if you do not start scoring points from difficulty level 1, the laser 
             if (keys[pygame.K_SPACE] or mouse[0]) and self.player.can_shoot:
                 if self.player.level <= 3:
                     Laser(self.laser_surf, self.player.rect.center, (self.all_sprites, self.laser_sprites), self.laser_speed, self.time_spent)
-                elif self.player.levl <= 6:
+                elif self.player.level <= 6:
                     Laser(self.laser_surf, (self.player.rect.centerx - 30, self.player.rect.centery), (self.all_sprites, self.laser_sprites), self.laser_speed, self.time_spent)
                     Laser(self.laser_surf, (self.player.rect.centerx + 30, self.player.rect.centery), (self.all_sprites, self.laser_sprites), self.laser_speed, self.time_spent)
                 else:
@@ -579,21 +623,26 @@ Press 'Enter' or click the pause icon to pause the game"""
         pygame.time.set_timer(self.orb_event, self.orb_time)
 
     def log(self, text, progress=0, error=False):
-        self.progress = progress if progress else self.progress
-        self.layer.fill('#303030')
-        surf = self.extra_text_font.render('Loading Game...', False, '#30ff20')
-        rect = surf.get_frect(center = (self.WINDOW_WIDTH / 2, (self.WINDOW_HEIGHT / 1.5) - 50))
-        self.layer.blit(surf,rect)
-        line_length = progress * 20
-        line = pygame.Surface((line_length, 10), pygame.SRCALPHA)
-        line.fill('#ffffff')
-        line_left = pygame.Surface((line_length, 10))
-        line_left.fill('#888888')
-        self.layer.blit(self.surf)
-        self.layer.blit(line, (200, self.WINDOW_HEIGHT / 1.5))
-        self.layer.blit(line_left, (line_length + 200, self.WINDOW_HEIGHT / 1.5))
-        self.layer.blit(self.font.render(text, ()))
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT and not IS_WEB: pygame.quit(); sys.exit()
+            if not self.IS_WEB and event.type in (pygame.VIDEORESIZE, pygame.WINDOWSIZECHANGED): self.setup()
 
+        self.layer.fill('#303030')
+        surf = self.extra_text_font.render('Loading Game...', True, '#30ff20')
+        rect = surf.get_frect(center = (self.WINDOW_WIDTH / 2, (self.WINDOW_HEIGHT / 2) - 50))
+        self.layer.blit(surf, rect)
+        if progress or error:
+            line_length = progress * 10
+            line = pygame.Surface((line_length, 10), pygame.SRCALPHA)
+            line.fill('#ffffff') if not error else line.fill('#ff0000')
+            line_left = pygame.Surface((1000 - line_length, 10))
+            line_left.fill('#888888') if not error else line_left.fill('#880000')
+            self.layer.blit(line, (self.WINDOW_WIDTH / 2 - 484, self.WINDOW_HEIGHT / 1.5))
+            self.layer.blit(line_left, (line_length + self.WINDOW_WIDTH / 2 - 484, self.WINDOW_HEIGHT / 1.5))
+        text = self.font.render(text, True, '#ffffff')
+        rect = text.get_frect(center = (self.WINDOW_WIDTH / 2, (self.WINDOW_HEIGHT / 1.5) + 50))
+        self.layer.blit(text, rect)
+        if error: pygame.time.wait(800) # pause so the error can be read
 
         self.updater()
 
@@ -603,13 +652,13 @@ async def main():
         await game.welcome_screen()
         while True:
             if await game.run():
-                if sys.platform == "emscripten": game.stop_all_audio(); game.screen.fill("#000000"); pygame.display.update(); break
+                if sys.platform == "emscripten": game.stop_all_audio(); game.layer.fill("#000000"); pygame.display.update(); break
                 else: pygame.quit(); break
 
-            if not game.IS_WEB: game.setup()
+            game.setup()
             surf = game.extra_text_font.render('Loading...', True, '#ffff00')
             rect = surf.get_frect(center = (game.WINDOW_WIDTH / 2, game.WINDOW_HEIGHT / 2))
-            game.layer.fill("#000000"); game.layer.blit(surf, rect)
+            game.layer.fill("#000000"); game.layer.blit(surf, rect), game.updater()
             game.reset()
             pygame.time.wait(500)
             await asyncio.sleep(0)

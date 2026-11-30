@@ -7,63 +7,34 @@ if not IS_WEB:
     from .settings import moderngl
 else: import platform
 
-
-if not pygame.font.get_init(): pygame.font.init()
-log_lines = []
-end_prev_state = ''
-
-# Generated using google.com/ai and modified
-def log(text, display, flush=False, log_lines=log_lines):
-    global end_prev_state
-    end = '' if flush else '\n'
-    print(text, end=end, flush=flush) # still goes to the console
-    if flush and not end_prev_state:
-        try: log_lines.pop()
-        except IndexError: pass
-    end_prev_state = end
-    log_lines.append(text)
-    display.layer.fill('#000000')
-    draw_log(display)
-
-def draw_log(screen: pygame.Surface, log_lines=log_lines):
-    y = 10
-    for line in log_lines:
-        screen.layer.blit(screen.font.render(line.strip(), True, (255, 255, 255)), (10, y))
-        y += 24
-        for event in pygame.event.get():
-            if event.type == pygame.QUIT and not IS_WEB: pygame.quit(); sys.exit()
-            if not IS_WEB and event.type in (pygame.VIDEORESIZE, pygame.WINDOWSIZECHANGED):
-                screen.setup()
-    screen.updater()
-
 async def get_assets(url, display):
     if IS_WEB:
         file = url.split('/')[-1]
         try:
-            log(f'Downloading {file}', display)
+            display(f'Downloading {file}')
             async with asyncio.timeout(50):  # 50-second limit
                 async with platform.fopen(url, "rb") as source:
                     data = source.read()
-                log(f"Downloaded {len(data)} bytes from {url}", display)
+                display(f"Downloading {file}\nDownloaded {len(data)} bytes from {url}")
                 return io.BytesIO(data)
         except TimeoutError:
-            log(f"Attempt {file} timed out for {url}", display)
+            display(f"Attempt {file} timed out for {url}", error=True)
         except Exception as e:
-            log(f"Downloading {file} failed!\n{e}", display)
+            display(f"Downloading {file} failed!\n{e}", error=True)
     else:
         # 1. Real raw direct link to the audio file
-        RAW_AUDIO_URL = url
+        RAW_URL = url
         file_name = url.split('/')[-1]
 
-        log(f"Getting {file_name}...", display)
+        display(f"Getting {file_name}...")
 
         # 2. Add a standard User-Agent header so GitHub doesn't reject urllib
         req = urllib.request.Request(
-            RAW_AUDIO_URL, 
+            RAW_URL, 
             headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'}
         )
 
-        audio_bytes = None
+        bytes = None; percent = 0
 
         try:
             # 3. Request data over the network with an explicit timeout limit
@@ -76,83 +47,68 @@ async def get_assets(url, display):
                 block_size = 65536  # Download in 64KB chunks
 
 
-                log(f"Downloading {file_name}...", display)
-                
-                while True:
-                    for event in pygame.event.get():
-                        if event.type == pygame.QUIT: sys.exit()
+                display(f"Downloading {file_name}...")
 
+                while True:
                     buffer = response.read(block_size)
                     if not buffer:
                         break
-                    
+
                     downloaded += len(buffer)
                     audio_byte_stream.write(buffer)
-                    
+
                     # Calculate progress bar details if server provided total size
                     if total_size > 0:
-                        percent = downloaded / total_size
-                        bar_length = 30
-                        filled_length = int(bar_length * percent)
-                        # Create visual progress bar layout: [████████░░░░░░░░] 50.0%
-                        bar = '█' * filled_length + '░' * (bar_length - filled_length)
-                        # \r forces the cursor to return to the start of the line
-                        log(f"\r[{bar}] {percent*100:.1f}% ({downloaded / (1024):.1f} KB/{total_size / (1024):.1f} KB)", display, flush=True)
+                        percent = (downloaded / total_size) * 100
+                        display(f"Downloading {file_name}...\n({downloaded / (1024):.1f} KB/{total_size / (1024):.1f} KB) {percent:.1f}%", percent)
                     else:
                         # Fallback if server doesn't provide file size
-                        log(f"\rDownloaded: {downloaded / (1024):.1f} KB...", display, flush=True)
-                
-                log(f"\nSuccessfully loaded {file_name} into memeory!", display)
-                audio_bytes = audio_byte_stream.getvalue()
+                        display(f"Downloaded: {downloaded / (1024):.1f} KB...", 100)
 
-            return io.BytesIO(audio_bytes)
+                bytes = audio_byte_stream.getvalue()
+
+            return io.BytesIO(bytes)
 
         except urllib.error.URLError as e:
-            # If it fails specifically due to missing Windows PyInstaller certs, bypass it
-            if "CERTIFICATE_VERIFY_FAILED" in str(e.reason):
-                log('Certificate verification failed, using unverified certificate!', display)
-                unverified_context = ssl._create_unverified_context()
-                with urllib.request.urlopen(req, context=unverified_context, timeout=15) as response:
-                    # Get the total file size from headers (in bytes)
-                    total_size = int(response.headers.get('Content-Length', 0))
-                    
-                    audio_byte_stream = io.BytesIO()
-                    downloaded = 0
-                    block_size = 65536  # Download in 64KB chunks
-
-
-                    log(f"Downloading {file_name}...", display)
-                    
-                    while True:
-                        for event in pygame.event.get():
-                            if event.type == pygame.QUIT: sys.exit()
-
-                        buffer = response.read(block_size)
-                        if not buffer:
-                            break
+            try:
+                # If it fails specifically due to missing Windows PyInstaller certs, bypass it
+                if "CERTIFICATE_VERIFY_FAILED" in str(e.reason):
+                    display('Certificate verification failed, using unverified certificate!')
+                    unverified_context = ssl._create_unverified_context()
+                    with urllib.request.urlopen(req, context=unverified_context, timeout=15) as response:
+                        # Get the total file size from headers (in bytes)
+                        total_size = int(response.headers.get('Content-Length', 0))
                         
-                        downloaded += len(buffer)
-                        audio_byte_stream.write(buffer)
-                        
-                        # Calculate progress bar details if server provided total size
-                        if total_size > 0:
-                            percent = downloaded / total_size
-                            bar_length = 30
-                            filled_length = int(bar_length * percent)
-                            # Create visual progress bar layout: [████████░░░░░░░░] 50.0%
-                            bar = '█' * filled_length + '░' * (bar_length - filled_length)
-                            # \r forces the cursor to return to the start of the line
-                            log(f"\r[{bar}] {percent*100:.1f}% ({downloaded / (1024*1024):.1f} MB/{total_size / (1024*1024):.1f} MB)", display, flush=True)
-                        else:
-                            # Fallback if server doesn't provide file size
-                            log(f"\rDownloaded: {downloaded / (1024*1024):.1f} MB...", display, flush=True)
-                    
-                    log(f"\nSuccessfully loaded {file_name} into memeory!", display)
-                    audio_bytes = audio_byte_stream.getvalue()
+                        audio_byte_stream = io.BytesIO()
+                        downloaded = 0
+                        block_size = 65536  # Download in 64KB chunks
 
-                return io.BytesIO(audio_bytes)
 
-            log(f"\n❌ Network error occurred: {e.reason}", display)
-            log("If you have an active network, try closing and reopening your browser and clear its network cache.", display)
+                        display(f"Downloading {file_name}...")
+
+                        while True:
+                            buffer = response.read(block_size)
+                            if not buffer:
+                                break
+
+                            downloaded += len(buffer)
+                            audio_byte_stream.write(buffer)
+
+                            # Calculate progress bar details if server provided total size
+                            if total_size > 0:
+                                percent = (downloaded / total_size) * 100
+                                display(f"Downloading {file_name}...\n({downloaded / (1024):.1f} KB/{total_size / (1024):.1f} KB) {percent:.1f}%", percent)
+                            else:
+                                # Fallback if server doesn't provide file size
+                                display(f"Downloaded: {downloaded / (1024):.1f} KB...", 100)
+
+                        bytes = audio_byte_stream.getvalue()
+
+                    return io.BytesIO(bytes)
+
+            except Exception as err:
+                display(f'Download failed {err}', percent, True)
+
+            display(f"\n❌ Network error occurred: {e.reason}\nIf you have an active network, try closing and reopening your browser and clear its network cache.", error=True)
         except Exception as e:
-            log(f"\n❌ Unexpected error: {e}", display)
+            display(f"\n❌ Unexpected error: {type(e).__name__} {e}", percent, True)
