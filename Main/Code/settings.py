@@ -3,7 +3,6 @@ from os import walk
 from pathlib import Path
 from random import randrange, uniform, choice, randint
 import sys
-if not sys.platform == "emscripten": import moderngl
 import pygame
 import asyncio
 

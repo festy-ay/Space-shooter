@@ -1,7 +1,7 @@
 from .settings import pygame
 
 class Player(pygame.sprite.Sprite):
-    def __init__(self, frames: list[pygame.Surface], pos, groups, collision_sprites):
+    def __init__(self, frames: list[pygame.Surface], pos, groups):
         super().__init__(groups)
         self.frames = frames
         self.mask = pygame.mask.from_surface(self.get_hit_rect(self.frames[0]))
@@ -16,7 +16,6 @@ class Player(pygame.sprite.Sprite):
 
         # movement
         self.direction = pygame.Vector2()
-        self.collision_sprites = collision_sprites
 
         # cooldowm
         self.can_shoot = True
@@ -67,10 +66,3 @@ class Player(pygame.sprite.Sprite):
         self.move(dt)
         self.animate(dt)
         self.laser_timer(current_time)
-
-            # alternative logic (not tested):
-            # self.shoot_timer -= dt
-            # if pygame.mouse.get_pressed()[0] and self.shoot_timer <= 0:
-            #     .append([ship_x, ship_y - 30])
-            #     self.shoot_timer = 0.12
-            #  = [[x, y - 900 * dt] for x, y in  if y > -20]

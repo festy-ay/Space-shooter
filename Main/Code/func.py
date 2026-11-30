@@ -1,11 +1,10 @@
-from .settings import path, sys, pygame, join, asyncio
+from .settings import sys, asyncio
 import io
 
 IS_WEB = sys.platform == "emscripten"
 if not IS_WEB:
     import urllib.request, urllib.error, ssl
-    from .settings import moderngl
-else: import platform
+else: import platform; platform.window.onbeforeunload = None
 
 async def get_assets(url, display):
     if IS_WEB:

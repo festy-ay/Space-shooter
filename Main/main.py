@@ -8,7 +8,7 @@ from Code.settings import *
 from Code.player import Player
 from Code.sprites import *
 from Code.func import *
-import os, tempfile
+if not sys.platform == "emscripten": import moderngl
 
 class Game():
     def __init__(self):
@@ -21,7 +21,23 @@ class Game():
         if self.IS_WEB:
             self.tile_files = TILE_FILES
 
-            self.layer = pygame.display.set_mode((WINDOW_WIDTH_INIT, WINDOW_HEIGHT_INIT))
+            self.layer = pygame.display.set_mode((WINDOW_WIDTH_INIT, WINDOW_HEIGHT_INIT), pygame.SCALED)
+
+            # Access the HTML canvas and body directly via Pygbag's JS bridge
+            doc = platform.window.document
+            canvas = doc.getElementById("canvas")
+            if canvas:
+                canvas.style.touchAction = "none"
+                canvas.style.maxWidth = "100vw"
+                canvas.style.maxHeight = "100vh"
+                canvas.style.width = "auto"
+                canvas.style.height = "auto"
+                canvas.style.objectFit = "contain"
+
+            doc.body.style.touchAction = "none"
+            doc.body.style.overflow = "hidden"
+            doc.body.style.margin = "0"
+            doc.body.style.backgroundColor = "#000000"
 
             self.scroll = 220
             self.offset = 0.0
@@ -58,32 +74,26 @@ void main() { fragColor = texture(tex, uv); }
 """
 
             self.bg_prog = self.ctx.program(vertex_shader=VERT, fragment_shader=Path(path / 'Shader/' / SHADER_FILE).read_text())
-            self.blit_prog = self.ctx.program(vertex_shader=VERT, fragment_shader=BLIT_FRAG)
-            self.blit_prog["tex"].value = 0
+            self.bg_prog["seed"].value = self.seed
 
             import numpy as np  # noqa: E402  (only needed for the quad vertices)
 
             quad = self.ctx.buffer(np.array([-1, -1, 1, -1, -1, 1, 1, 1], dtype="f4").tobytes())
             self.bg_vao = self.ctx.vertex_array(self.bg_prog, [(quad, "2f", "in_pos")])
-            self.blit_vao = self.ctx.vertex_array(self.blit_prog, [(quad, "2f", "in_pos")])
+
             OVERLAY_VERT = """
 #version 330
 in vec2 in_pos;
 out vec2 uv;
 void main() {
-    uv = vec2(in_pos.x * 0.5 + 0.5, 0.5 - in_pos.y * 0.5);   // flipped: pygame's first row is the top
+    uv = vec2(in_pos.x * 0.5 + 0.5, 0.5 - in_pos.y * 0.5);
     gl_Position = vec4(in_pos, 0.0, 1.0);
 }
 """
-            OVERLAY_FRAG = """
-#version 330
-uniform sampler2D tex;
-in vec2 uv;
-out vec4 fragColor;
-void main() { fragColor = texture(tex, uv).bgra; }           // pygame stores pixels as B, G, R, A
-"""
-            self.overlay_prog = self.ctx.program(vertex_shader=OVERLAY_VERT, fragment_shader=OVERLAY_FRAG)
+
+            self.overlay_prog = self.ctx.program(vertex_shader=OVERLAY_VERT, fragment_shader=BLIT_FRAG)
             self.overlay_prog["tex"].value = 0
+
             self.overlay_vao = self.ctx.vertex_array(self.overlay_prog, [(quad, "2f", "in_pos")])
 
             self.scroll = [0.0, 0.0]
@@ -99,10 +109,7 @@ void main() { fragColor = texture(tex, uv).bgra; }           // pygame stores pi
         self.kills = 0; self.laser_speed = 600
         self.high_score = 0
         self.next_level = 20
-        self.extra_text = None
         self.extra_text_font = pygame.font.Font(join(path,'Font', 'DejaVuSans.ttf'), 70)
-        self.extra_text_duration = 0
-        self.extra_text_colour = '#ffff00'
 
         self.WINDOW_WIDTH = WINDOW_WIDTH_INIT; self.WINDOW_HEIGHT = WINDOW_HEIGHT_INIT
         self.clock = pygame.time.Clock()
@@ -118,7 +125,7 @@ void main() { fragColor = texture(tex, uv).bgra; }           // pygame stores pi
 
         self.player_frames = [pygame.transform.rotozoom(pygame.image.load(join(path, 'Images', 'Spaceship', f'{i + 1}.png')).convert_alpha(), 0, 0.6) for i in range(6)]
         self.player_life_frames = pygame.transform.rotozoom(pygame.image.load(join(path, 'Images', 'heart.png')).convert_alpha(), 0, 0.2)
-        self.player = Player(self.player_frames, (WINDOW_WIDTH_INIT / 2, WINDOW_HEIGHT_INIT - 30), self.all_sprites, self.meteor_sprites)
+        self.player = Player(self.player_frames, (WINDOW_WIDTH_INIT / 2, WINDOW_HEIGHT_INIT - 30), self.all_sprites)
         self.meteor_surfs = (
             [pygame.transform.rotozoom(pygame.image.load(join(path, 'Images' , 'Meteor', f'0{i+1}.png')).convert_alpha(), 23, 0.8) for i in range(8)],
             [pygame.transform.rotozoom(pygame.image.load(join(path, 'Images' , 'Meteor', f'0{i+1}.png')).convert_alpha(), 23, 0.9) for i in range(8)],
@@ -147,7 +154,7 @@ Controls:
 *** NOTE: After using keys to move the spaceship, to use the mouse pointer, you have to 
 move the pointer to where the spaceship is horizontally!!!
           Clicking also refers to touch (i.e: your position on the screen also counts as mouse position and click)
-          Clicking the pause button puses the game but doesn't unpause it!***
+          Clicking/touching anywhere when the game is paused unpause it!***
 
 Rules:
 -The difficulty increases every minute and the max difficulty is 9
@@ -178,7 +185,7 @@ Note that if you do not start scoring points from difficulty level 1, the laser 
 
         if not self.IS_WEB: self.setup()
 
-    def setup(self, width=WINDOW_WIDTH_INIT):
+    def setup(self):
         if self.IS_WEB:
             self.tile = choice(self.tiles)
             self.offset = uniform(0, self.tile.get_height())
@@ -216,13 +223,14 @@ Note that if you do not start scoring points from difficulty level 1, the laser 
         file_type = file_name.split('.')[-1]
         audio, photo = ['wav', 'ogg'], ['png', 'jpeg']
         if self.IS_WEB:
+            import tempfile
 
             buffer = await get_assets(url, self.log)
             if hasattr(buffer, "seek"):
                 buffer.seek(0)
             data = buffer.read() if hasattr(buffer, "read") else bytes(buffer)
 
-            path = os.path.join(tempfile.gettempdir(), file_name)
+            path = join(tempfile.gettempdir(), file_name)
             with open(path, "wb") as f:
                 f.write(data)
             self.log(f"saved to {path}")
@@ -284,10 +292,14 @@ Note that if you do not start scoring points from difficulty level 1, the laser 
         n = 0; dot = '.' * n; x = pygame.time.get_ticks()
         while not self.running:
             # After imports, let there be a response before the game starts
-            if error: self.log("Restart the game to download assets or continue without some assets!\nClick or press space to begin" + dot); pygame.time.wait(600)
-            else: self.log('Click or press space to begin' + dot)
-            if (pygame.time.get_ticks() - x) >= 100: n = (n + 1) % 4; dot = '.' * int(n)
-            if pygame.key.get_pressed()[pygame.K_SPACE] or any(pygame.mouse.get_just_pressed()): self.clock.tick(); return
+            if (pygame.time.get_ticks() - x) >= 500:
+                n = (n + 1) % 4; dot = '.' * int(n)
+                if error: self.log("Restart the game to download assets or continue without some assets!\nClick or press space to begin" + dot)
+                else: self.log('Click or press space to begin' + dot)
+                x = pygame.time.get_ticks()
+
+            if pygame.key.get_pressed()[pygame.K_SPACE] or any(pygame.mouse.get_just_pressed()):
+                self.clock.tick(); return
             await asyncio.sleep(0)              # required by pygbag; harmless on desktop
 
     def load_tiles(self):
@@ -313,7 +325,7 @@ Note that if you do not start scoring points from difficulty level 1, the laser 
         else:
             # ---- 1. run the background shader
             self.bg_prog["time"].value = self.time_spent / 1000
-            self.bg_prog["scroll"].value = (self.scroll[0], self.scroll[1])
+            self.bg_prog["scroll"].value = (self.scroll[0], -self.scroll[1])
 
             self.scene_fbo.use()
             self.ctx.disable(moderngl.BLEND)
@@ -322,16 +334,15 @@ Note that if you do not start scoring points from difficulty level 1, the laser 
             # ---- 2. stretch it over the window
             self.ctx.screen.use()
             self.scene_tex.use(0)
-            self.blit_vao.render(moderngl.TRIANGLE_STRIP)
+            self.overlay_vao.render(moderngl.TRIANGLE_STRIP)
 
             # ---- 3. draw the "game" with normal pygame calls on a transparent layer
             self.layer.fill((0, 0, 0, 0))
 
     def updater(self):
-        if self.IS_WEB:
-            pygame.display.flip()
+        if self.IS_WEB: pygame.display.flip()
         else:
-            self.overlay_tex.write(pygame.image.tobytes(self.layer, "RGBA", True))
+            self.overlay_tex.write(pygame.image.tobytes(self.layer, "RGBA", False))
             self.ctx.enable(moderngl.BLEND)
             self.ctx.blend_func = moderngl.SRC_ALPHA, moderngl.ONE_MINUS_SRC_ALPHA
             self.overlay_tex.use(0)
@@ -342,12 +353,10 @@ Note that if you do not start scoring points from difficulty level 1, the laser 
         def poll(): # returns 'quit', 'resume' or None; also drains the timer events
             result = None
             for event in pygame.event.get():
-                if event.type == pygame.QUIT or (event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE):
-                    return 'quit'
-                if (event.type == pygame.KEYDOWN and event.key in (pygame.K_RETURN, pygame.K_KP_ENTER)) or any(pygame.mouse.get_just_pressed()):
-                    result = 'resume'
+                if event.type == pygame.QUIT or (event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE): return 'quit'
+                if (event.type == pygame.KEYDOWN and event.key in (pygame.K_RETURN, pygame.K_KP_ENTER)) or event.type == pygame.MOUSEBUTTONDOWN: result = 'resume'
                 if not self.IS_WEB and event.type in (pygame.VIDEORESIZE, pygame.WINDOWSIZECHANGED):
-                    self.setup(); self.player.rect.centery = self.WINDOW_HEIGHT - 30
+                    self.setup(); self.player.rect.centery = self.WINDOW_HEIGHT - 30; return 'resize'
             return result
 
         # 1. wait for ENTER
@@ -359,13 +368,22 @@ Note that if you do not start scoring points from difficulty level 1, the laser 
             r = poll()
             if r == 'quit': return True
             if r == 'resume': break
+            if r == 'resize':
+                self.draw_background(0)
+                self.all_sprites.draw(self.layer)
+                self.layer.blit(surf, surf.get_frect(center=(self.WINDOW_WIDTH / 2, self.WINDOW_HEIGHT / 2)))
+                self.updater()
             self.clock.tick(30)
             await asyncio.sleep(0)
 
         # 2. 3-second countdown
         end = pygame.time.get_ticks() + 3000
         while (remaining := end - pygame.time.get_ticks()) > 0:
-            if poll() == 'quit': return True
+            r = poll()
+            if r == 'quit': return True
+            if r == 'resize':
+                self.draw_background(0)
+                self.all_sprites.draw(self.layer); self.updater()
             self.draw_background(0)
             surf = self.count_surfs[(remaining + 999) // 1000]
             rect = surf.get_frect(center=(self.WINDOW_WIDTH / 2, self.WINDOW_HEIGHT / 2))
@@ -406,11 +424,14 @@ Note that if you do not start scoring points from difficulty level 1, the laser 
                 while True:
                     for event in pygame.event.get():
                         if event.type == pygame.QUIT or (event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE): return False
-                        elif (event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE) or any(pygame.mouse.get_just_pressed()):
+                        elif (event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE) or event.type == pygame.MOUSEBUTTONDOWN:
                             self.clock.tick()       # this prevents the game from jumping after unpausing it
                             return True
                         if not self.IS_WEB and event.type in (pygame.VIDEORESIZE, pygame.WINDOWSIZECHANGED):
                             self.setup(); self.player.rect.centery = self.WINDOW_HEIGHT - 30
+                            self.draw_background(0)
+                            self.all_sprites.draw(self.layer)
+                            rect = text.get_frect(center = (self.WINDOW_WIDTH / 2, self.WINDOW_HEIGHT / 2))
                             pygame.draw.rect(self.layer, '#003030', rect.inflate(20,15).move(0,-1.5), 0, 20)
                             self.layer.blit(text, rect)
                             self.updater()
@@ -428,15 +449,13 @@ Note that if you do not start scoring points from difficulty level 1, the laser 
             if collided_sprites:
                 laser.kill()
                 self.kills += 1
-                if self.kills == self.next_level:
-                    new_level = self.player.level + 1
-                    if new_level > self.player.level:
-                        self.player.level = new_level
-                        self.laser_speed = 600 + (self.player.level * 100)
-                        self.player.cooldown_duration -= self.player.level * 10 if self.player.cooldown_duration > 100 else 0
-                        self.next_level += 30 + (self.player.level * 5)
 
-                        LevelUpIndicator(self.extra_text_font, self.all_sprites, self.time_spent, self.player.level, (self.WINDOW_WIDTH / 2, self.WINDOW_HEIGHT / 2))
+                if self.kills >= self.next_level and self.player.level < 10:
+                    self.player.level += 1
+                    self.laser_speed = 600 + (self.player.level * 100)
+                    self.player.cooldown_duration -= self.player.level * 10 if self.player.cooldown_duration > 100 else 0
+                    self.next_level += 30 + (self.player.level * 5)
+                    LevelUpIndicator(self.extra_text_font, self.all_sprites, self.time_spent, self.player.level, (self.WINDOW_WIDTH / 2, self.WINDOW_HEIGHT / 2))
 
                 AnimatedExplosion(self.meteor_explosoin_frames, laser.rect.midtop, self.all_sprites)
                 if hasattr(self, 'explosion_sound'): self.explosion_sound.play()
@@ -468,13 +487,16 @@ Note that if you do not start scoring points from difficulty level 1, the laser 
             self.log("Loading backgrounds...")
             await asyncio.sleep(0)
             self.load_tiles()
-
+            self.setup()
 
         await self.imports()
-        if not hasattr(self, 'laser_surf'): self.laser_surf = pygame.Surface((5, 50), pygame.SRCALPHA); self.laser_surf.fill("#f0a0f0")
+
+        if not hasattr(self, 'laser_surf'):
+            self.laser_surf = pygame.Surface((5, 50), pygame.SRCALPHA); self.laser_surf.fill("#f0a0f0")
         if hasattr(self, 'game_music'): self.game_music.play(-1)
 
-        if not self.IS_WEB: self.setup(); self.player.rect.centery = self.WINDOW_HEIGHT - 30
+        if not self.IS_WEB:
+            self.setup(); self.player.rect.centery = self.WINDOW_HEIGHT - 30
         text1 = self.font.render("            Welcome to Space Shooter by festy-Ay!\n" + self.info + "\n                Enjoy the Game!", True, '#ffff00')
         text = self.extra_text_font.render('Click to continue...', True, '#ffff00')
         GameName(group, self.icon, (self.WINDOW_WIDTH / 2, self.WINDOW_HEIGHT / 2)); x = None
@@ -482,12 +504,15 @@ Note that if you do not start scoring points from difficulty level 1, the laser 
             dt = min(self.clock.tick() / 1000, 0.05)
 
             for event in pygame.event.get():
-                if event.type == pygame.QUIT and not self.IS_WEB: pygame.quit(); sys.exit()
+                if event.type == pygame.QUIT and not self.IS_WEB:
+                    pygame.quit(); sys.exit()
                 if not self.IS_WEB and event.type in (pygame.VIDEORESIZE, pygame.WINDOWSIZECHANGED):
                     self.setup(); self.player.rect.centery = self.WINDOW_HEIGHT - 30
+                if event.type == pygame.MOUSEBUTTONDOWN or (event.type == pygame.KEYDOWN and event.key in (pygame.K_SPACE, pygame.K_RETURN)):
+                    if x: self.running = True
 
-            if not group: x = WelcomeDisplay(group, [text1], (self.WINDOW_WIDTH / 2, self.WINDOW_HEIGHT / 2))
-            elif x and any(pygame.mouse.get_just_pressed()): self.running = True
+            if not group:
+                WelcomeDisplay(group, [text1], (self.WINDOW_WIDTH / 2, self.WINDOW_HEIGHT / 2)); x = True
 
             if self.IS_WEB: self.scroll = 220
             else: self.scroll[1] += SCROLL_SPEED * 15 * dt
@@ -526,18 +551,24 @@ Note that if you do not start scoring points from difficulty level 1, the laser 
                 elif (event.type == pygame.KEYDOWN and (event.key in (pygame.K_RETURN, pygame.K_KP_ENTER))) or (event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and self.pause_button_rect.collidepoint(event.pos)):
                     gmns = await self.pause_game()
                     if gmns: return True
-                if event.type == self.meteor_event: x = randint(0, self.WINDOW_WIDTH); Meteor(choice(self.meteor_surfs), (x,-100),  (self.all_sprites, self.meteor_sprites))
-                if event.type == self.orb_event: x = randint(0, self.WINDOW_WIDTH); Orb(self.orb_frames, (x,-100),  (self.all_sprites, self.orb_sprites))
-                if not self.IS_WEB and self.dificulty == 'max' and event.type == pygame.MOUSEMOTION: self.mouse_rel_movement = event.rel[0]
-                if not self.IS_WEB and event.type in (pygame.VIDEORESIZE, pygame.WINDOWSIZECHANGED): self.setup(); self.player.rect.centery = self.WINDOW_HEIGHT - 30
+                if event.type == self.meteor_event:
+                    x = randint(0, self.WINDOW_WIDTH); Meteor(choice(self.meteor_surfs), (x,-100),  (self.all_sprites, self.meteor_sprites))
+                if event.type == self.orb_event:
+                    x = randint(0, self.WINDOW_WIDTH); Orb(self.orb_frames, (x,-100),  (self.all_sprites, self.orb_sprites))
+                if not self.IS_WEB and self.dificulty == 'max' and event.type == pygame.MOUSEMOTION:
+                    self.mouse_rel_movement = event.rel[0]
+                if not self.IS_WEB and event.type in (pygame.VIDEORESIZE, pygame.WINDOWSIZECHANGED):
+                    self.setup(); self.player.rect.centery = self.WINDOW_HEIGHT - 30
 
             # set background shader movement
             keys = pygame.key.get_pressed()
             mouse = pygame.mouse.get_pressed()
             accelerate = keys[pygame.K_UP] or keys[pygame.K_LCTRL] or keys[pygame.K_w] or mouse[2]
             if self.IS_WEB:
-                if accelerate and not self.accelerated: self.scroll = 500; self.accelerated = True
-                elif not accelerate and self.accelerated: self.accelerated = False; self.scroll = 220
+                if accelerate and not self.accelerated:
+                    self.scroll = 500; self.accelerated = True
+                elif not accelerate and self.accelerated:
+                    self.accelerated = False; self.scroll = 220
             else:
                 boost = 15.0 + 40.0 * (1 if accelerate else 0)
                 if accelerate and not self.accelerated: self.accelerated = True
@@ -570,14 +601,14 @@ Note that if you do not start scoring points from difficulty level 1, the laser 
             if gmns: return False
             elif gmns == False: return True
 
-            game_text = f"""Game time: {(self.time_spent / 1000) / 60:.2f}mins   Dificulty level: {self.dificulty}
+            game_text = f"""Game time: {(self.time_spent / 1000) / 60:.2f}mins
 Press 'Enter' or click the pause icon to pause the game"""
             self.draw_background(dt)
             self.all_sprites.draw(self.layer)
             x = 12
             for i in range(self.player.life): self.layer.blit(self.player_life_frames, (x + (i * 25), 10))
-            level = self.font.render(f"Player Level: {self.player.level if self.player.level != 10 else 'max'}", True, '#ffff00', '#505050')
-            rect = level.get_frect(center = (self.WINDOW_WIDTH / 2, self.WINDOW_HEIGHT - 20))
+            level = self.font.render(f"Player Level: {self.player.level if self.player.level != 10 else 'max'}\nDificulty level: {self.dificulty}", True, '#ffff00', '#505050')
+            rect = level.get_frect(center = (self.WINDOW_WIDTH / 2, self.WINDOW_HEIGHT - 50))
             pygame.draw.rect(self.layer, '#505050', rect.inflate(20,15).move(0,-1.5), 0, 20)
             self.layer.blit(level, rect)
             self.layer.blit(self.font.render(game_text, True, "#eaff00"), (12, 30))
@@ -597,7 +628,7 @@ Press 'Enter' or click the pause icon to pause the game"""
         self.laser_sprites = pygame.sprite.Group()
         self.orb_sprites = pygame.sprite.Group()
 
-        self.player = Player(self.player_frames, (self.WINDOW_WIDTH / 2, self.WINDOW_HEIGHT - 30), self.all_sprites, self.meteor_sprites)
+        self.player = Player(self.player_frames, (self.WINDOW_WIDTH / 2, self.WINDOW_HEIGHT - 30), self.all_sprites)
         self.running = True
 
         if self.IS_WEB:
@@ -624,7 +655,7 @@ Press 'Enter' or click the pause icon to pause the game"""
 
     def log(self, text, progress=0, error=False):
         for event in pygame.event.get():
-            if event.type == pygame.QUIT and not IS_WEB: pygame.quit(); sys.exit()
+            if event.type == pygame.QUIT and not self.IS_WEB: pygame.quit(); sys.exit()
             if not self.IS_WEB and event.type in (pygame.VIDEORESIZE, pygame.WINDOWSIZECHANGED): self.setup()
 
         self.layer.fill('#303030')
@@ -652,7 +683,8 @@ async def main():
         await game.welcome_screen()
         while True:
             if await game.run():
-                if sys.platform == "emscripten": game.stop_all_audio(); game.layer.fill("#000000"); pygame.display.update(); break
+                if sys.platform == "emscripten":
+                    game.stop_all_audio(); game.layer.fill("#000000"); pygame.display.update(); break
                 else: pygame.quit(); break
 
             game.setup()

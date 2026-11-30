@@ -71,7 +71,6 @@ class WelcomeDisplay(pygame.sprite.Sprite):
 
 class LevelUpIndicator(WelcomeDisplay):
     def __init__(self, font, groups, current_time, level, pos):
-        self.font = font
         text = f'LEVEL {level}!!!'
         frames = [
             font.render(text, True, '#ff0000'),
