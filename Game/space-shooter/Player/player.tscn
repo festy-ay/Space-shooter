@@ -38,7 +38,8 @@ autoplay = "default"
 frame = 3
 frame_progress = 0.43375394
 
-[node name="Timer" type="Timer" parent="." unique_id=1547342355]
+[node name="LaserCooldownTimer" type="Timer" parent="." unique_id=1547342355]
 wait_time = 0.5
+one_shot = true
 
-[connection signal="timeout" from="Timer" to="." method="_on_timer_timeout"]
+[connection signal="timeout" from="LaserCooldownTimer" to="." method="_on_timer_timeout"]

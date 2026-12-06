@@ -1,0 +1,46 @@
+[gd_scene format=3 uid="uid://rgdcag64kaoq"]
+
+[ext_resource type="Script" uid="uid://dpchqcrfm8tdi" path="res://node_2d.gd" id="1_edpw0"]
+[ext_resource type="Shader" uid="uid://bogu4ianks8os" path="res://test/space_bg.gdshader" id="2_n41pv"]
+[ext_resource type="Script" uid="uid://db0bfun0xpadg" path="res://test/space_bg.gd" id="3_nxcif"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_df3pf"]
+resource_local_to_scene = true
+shader = ExtResource("2_n41pv")
+shader_parameter/rect_size = Vector2(1368, 768)
+shader_parameter/unit = 768.0
+shader_parameter/game_time = 0.0
+shader_parameter/seed = 12345
+shader_parameter/scroll = Vector2(0, 0)
+shader_parameter/toon = 0.4
+shader_parameter/nebula_amount = 1.0
+shader_parameter/star_density = 1.0
+shader_parameter/bigstar_chance = 0.45
+shader_parameter/planet_chance = 0.55
+
+[node name="Node2D" type="Node2D" unique_id=1268007312]
+script = ExtResource("1_edpw0")
+
+[node name="ProgressBar" type="ProgressBar" parent="." unique_id=1379473875]
+offset_left = 308.0
+offset_top = 225.0
+offset_right = 738.0
+offset_bottom = 252.0
+
+[node name="Background" type="CanvasLayer" parent="." unique_id=738723542]
+layer = -1
+
+[node name="ColorRect" type="ColorRect" parent="Background" unique_id=193058212]
+material = SubResource("ShaderMaterial_df3pf")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("3_nxcif")
+
+[node name="Label" type="Label" parent="." unique_id=1274948427]
+offset_left = 315.0
+offset_top = 139.0
+offset_right = 757.0
+offset_bottom = 196.0

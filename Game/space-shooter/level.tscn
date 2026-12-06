@@ -5,5 +5,5 @@
 [node name="Level" type="Node2D" unique_id=1509613068]
 
 [node name="Player" parent="." unique_id=1873787286 instance=ExtResource("1_u52ul")]
-position = Vector2(327, 496)
-scale = Vector2(0.2, 0.2)
+position = Vector2(341, 570)
+scale = Vector2(0.5, 0.5)
