@@ -1,0 +1,57 @@
+[gd_scene format=3 uid="uid://bv0ojlqrqsvim"]
+
+[ext_resource type="Texture2D" uid="uid://cqcmxko6cx8h3" path="res://Images/Meteor/01.png" id="1_faun3"]
+[ext_resource type="Texture2D" uid="uid://dxtummkg35ml1" path="res://Images/Meteor/02.png" id="2_a1lt1"]
+[ext_resource type="Texture2D" uid="uid://g6tdprc32u2d" path="res://Images/Meteor/03.png" id="3_y03ne"]
+[ext_resource type="Texture2D" uid="uid://2715rjhn1mqn" path="res://Images/Meteor/04.png" id="4_y3acp"]
+[ext_resource type="Texture2D" uid="uid://bh8ovmghquhae" path="res://Images/Meteor/05.png" id="5_dm5jt"]
+[ext_resource type="Texture2D" uid="uid://wyi1chr7mf6b" path="res://Images/Meteor/06.png" id="6_adhn1"]
+[ext_resource type="Texture2D" uid="uid://dgsc2a44x0tjy" path="res://Images/Meteor/07.png" id="7_gxs8k"]
+[ext_resource type="Texture2D" uid="uid://c5nl3b6d5e8ad" path="res://Images/Meteor/08.png" id="8_03ofi"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_df3pf"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_faun3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_a1lt1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_y03ne")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_y3acp")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_dm5jt")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_adhn1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_gxs8k")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_03ofi")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 8.0
+}]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_df3pf"]
+radius = 48.332184
+
+[node name="Meteor" type="RigidBody2D" unique_id=998202077]
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=449496644]
+position = Vector2(-17.000002, -54)
+rotation = -0.34906584
+sprite_frames = SubResource("SpriteFrames_df3pf")
+autoplay = "default"
+frame_progress = 0.66880566
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=681606083]
+shape = SubResource("CircleShape2D_df3pf")

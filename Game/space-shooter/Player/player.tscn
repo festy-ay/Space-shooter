@@ -1,0 +1,46 @@
+[gd_scene format=3 uid="uid://buqx1rcwnu3pj"]
+
+[ext_resource type="Texture2D" uid="uid://b0uo723qffj27" path="res://Images/Spaceship/1.png" id="1_gwnis"]
+[ext_resource type="Script" uid="uid://dmgsovs5g0ppd" path="res://Player/player.gd" id="1_k53q1"]
+[ext_resource type="Texture2D" uid="uid://c0f17dv58efba" path="res://Images/Spaceship/2.png" id="2_k53q1"]
+[ext_resource type="Texture2D" uid="uid://bfcg84x7tuuts" path="res://Images/Spaceship/3.png" id="3_fhl08"]
+[ext_resource type="Texture2D" uid="uid://2rx3fb1ybrot" path="res://Images/Spaceship/4.png" id="4_vtle1"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_df3pf"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_gwnis")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_k53q1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_fhl08")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_vtle1")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 10.0
+}]
+
+[node name="Player" type="CharacterBody2D" unique_id=1873787286]
+script = ExtResource("1_k53q1")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=937082302]
+sprite_frames = SubResource("SpriteFrames_df3pf")
+autoplay = "default"
+frame = 3
+frame_progress = 0.43375394
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="." unique_id=922448671]
+polygon = PackedVector2Array(-74, -12, -75, -44, -32, -79, -18, -154, -14, -202, -2, -228, 10, -208, 19, -178, 26, -115, 33, -80, 67, -48, 76, -48, 77, -13, 66, -15, 45, -13, 38, 0, 20, 0, 15, -5, 10, 1, -16, 2, -40, 0, -48, -13)
+
+[node name="Timer" type="Timer" parent="." unique_id=1547342355]
+wait_time = 0.5
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1446876026]
+
+[connection signal="timeout" from="Timer" to="." method="_on_timer_timeout"]
