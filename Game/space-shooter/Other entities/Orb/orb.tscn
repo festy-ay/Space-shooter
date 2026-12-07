@@ -61,11 +61,11 @@ animations = [{
 radius = 46.238514
 
 [node name="Orb" type="RigidBody2D" unique_id=1384028377]
+collision_layer = 8
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1910537228]
 sprite_frames = SubResource("SpriteFrames_df3pf")
 autoplay = "default"
-frame_progress = 0.37941444
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1911019307]
 shape = SubResource("CircleShape2D_df3pf")

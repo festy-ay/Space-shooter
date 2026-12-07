@@ -1,18 +1,20 @@
 extends CharacterBody2D
 
-signal laser
+
+signal laser(pos: Vector2)
 var mouse: bool = true
 var can_laser: bool = true
 const SPEED = 300.0
 
-#@onready var camera: Camera2D = $Camera2D
-#
-#func _ready() -> void:
-	#camera.top_level = true   # detach from parent transform
-	#var vh: float = get_viewport_rect().size.y
-	#camera.position = Vector2(global_position.x, global_position.y + (vh * 0.5 - 50.0))
-	#camera.make_current()
-	#camera.global_position.x = global_position.x  # follow X only
+
+func _ready() -> void:
+	get_viewport().size_changed.connect(_on_viewport_resized)
+	_on_viewport_resized()
+
+func _on_viewport_resized() -> void:
+	var vh: float = get_viewport_rect().size.y
+	global_position.y = vh - 30
+
 
 func _process(_delta: float) -> void:
 
@@ -26,7 +28,12 @@ func _process(_delta: float) -> void:
 
 	# laser shooting input
 	if Input.is_action_pressed("attack") and can_laser:
-		can_laser = false; $LaserCooldownTimer.start(); laser.emit()
+		can_laser = false; $LaserCooldownTimer.start(); laser.emit($LaserStartPositions/Marker2D.global_position)
+
+	# accelerating
+	if Input.is_action_pressed("accelerate"):
+		$AnimatedSprite2D.play("accelerate")
+	else: $AnimatedSprite2D.play("default")
 
 
 func _on_timer_timeout() -> void:

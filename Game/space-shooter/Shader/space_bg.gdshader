@@ -1,30 +1,24 @@
-#version 330
-// Procedural 2D space background with a style dial between realistic and cartoon.
+shader_type canvas_item;
+// Procedural 2D space background, ported from space_bg_blend.frag (GLSL 330) to Godot 4.
 //   toon = 0.0  soft, painterly and fairly realistic
 //   toon = 1.0  flat colours, crisp edges, ink outlines (the cartoon version)
-// The default sits in between. Change it with the `toon` uniform (the demo script has [ and ] keys).
-// Everything is generated from `seed`, so each seed is a different but repeatable sky.
-// `scroll` moves the camera (in screen heights). Layers move at different speeds (parallax).
+// Everything is generated from `seed`; `scroll` moves the camera (parallax layers move at different speeds).
+// Use it on a ColorRect that covers the screen. The script (space_bg.gd) feeds rect_size, game_time and scroll.
 
-in vec2 uv;
-out vec4 fragColor;
+uniform vec2  rect_size = vec2(1368.0, 768.0);  // size of the ColorRect in canvas units (set by the script)
+uniform float unit = 768.0;                      // canvas units per shader unit; fixed, so a bigger window shows more
+uniform float game_time = 0.0;                   // seconds; driven by the script so it pauses with the game
+uniform int   seed = 12345;
+uniform vec2  scroll = vec2(0.0);
 
-uniform vec2  resolution;
-uniform float unit;      // pixels per shader unit; fixed, so a bigger window shows more instead of zooming
-uniform float time;
-uniform int   seed;
-uniform vec2  scroll;
-
-uniform float toon           = 0.4;    // 0 = realistic-ish, 1 = full cartoon
-uniform float nebula_amount  = 1.0;    // 0 = no nebula, 1 = normal, 2 = very cloudy
-uniform float star_density   = 1.0;    // multiplies the number of small stars
-uniform float bigstar_chance = 0.45;   // chance that a big-star cell contains a star (0..1)
-uniform float planet_chance  = 0.55;   // chance that a planet cell contains a planet (0..1)
+uniform float toon : hint_range(0.0, 1.0) = 0.4;              // 0 = realistic-ish, 1 = full cartoon
+uniform float nebula_amount : hint_range(0.0, 2.0) = 1.0;     // 0 = no nebula, 1 = normal, 2 = very cloudy
+uniform float star_density : hint_range(0.0, 3.0) = 1.0;      // multiplies the number of small stars
+uniform float bigstar_chance : hint_range(0.0, 1.0) = 0.45;   // chance that a big-star cell contains a star
+uniform float planet_chance : hint_range(0.0, 1.0) = 0.55;    // chance that a planet cell contains a planet
 
 const vec3 OUTLINE = vec3(0.06, 0.03, 0.13);   // dark indigo ink for planet outlines
 
-uint SEED;
-float S;     // edge softness multiplier, set in main() from `toon`
 
 // ------------------------------------------------------------------ random numbers
 uint pcg(uint v) {
@@ -32,10 +26,10 @@ uint pcg(uint v) {
     uint w = ((s >> ((s >> 28u) + 4u)) ^ s) * 277803737u;
     return (w >> 22u) ^ w;
 }
-float u01(uint h) { return float(h >> 8) * (1.0 / 16777216.0); }
-float rnd(ivec2 c, uint salt)  { return u01(pcg(uint(c.x) + pcg(uint(c.y) + pcg(salt + SEED)))); }
-float rnd3(ivec3 c, uint salt) { return u01(pcg(uint(c.x) + pcg(uint(c.y) + pcg(uint(c.z) + pcg(salt + SEED))))); }
-float rnd1(uint salt)          { return u01(pcg(pcg(salt) ^ SEED)); }
+float u01(uint h) { return float(h >> 8u) * (1.0 / 16777216.0); }
+float rnd(ivec2 c, uint salt)  { return u01(pcg(uint(c.x) + pcg(uint(c.y) + pcg(salt + uint(seed))))); }
+float rnd3(ivec3 c, uint salt) { return u01(pcg(uint(c.x) + pcg(uint(c.y) + pcg(uint(c.z) + pcg(salt + uint(seed)))))); }
+float rnd1(uint salt)          { return u01(pcg(pcg(salt) ^ uint(seed))); }
 
 // ------------------------------------------------------------------ noise
 float vnoise(vec2 p, uint salt) {
@@ -53,7 +47,7 @@ float fbm(vec2 p, uint salt, int octaves) {
     float s = 0.0, a = 0.5;
     for (int i = 0; i < octaves; i++) {
         s += a * vnoise(p, salt + uint(i));
-        p = mat2(1.6, 1.2, -1.2, 1.6) * p + 7.3;
+        p = mat2(vec2(1.6, 1.2), vec2(-1.2, 1.6)) * p + 7.3;
         a *= 0.5;
     }
     return s;
@@ -86,7 +80,7 @@ float fbm3s(vec3 p, uint salt) {
 // ------------------------------------------------------------------ helpers
 // Step from 0 to 1 at `e`. Its edge gets softer when `toon` is low.
 float band(float x, float e, float w) {
-    w *= S;
+    w *= mix(6.0, 1.0, toon);   // edge softness depends on `toon`
     return smoothstep(e - w, e + w, x);
 }
 // Same step, but always crisp (used for ring edges)
@@ -158,7 +152,7 @@ void star_layer(vec2 P, float cell, float chance, float size_px, uint salt, inou
     float shape;
     if (rnd(id, salt + 3u) < mix(0.15, 0.40, toon)) {
         // 4-point sparkle that pulses in size
-        r *= 1.5 * (0.8 + 0.2 * sin(time * (1.0 + 3.0 * rnd(id, salt + 5u)) + 6.2831 * rnd(id, salt + 6u)));
+        r *= 1.5 * (0.8 + 0.2 * sin(game_time * (1.0 + 3.0 * rnd(id, salt + 5u)) + 6.2831 * rnd(id, salt + 6u)));
         float k = pow(abs(dv.x) / r, 0.6) + pow(abs(dv.y) / r, 0.6);
         float sw = 0.1 + 0.7 * (1.0 - toon);
         shape = 1.0 - smoothstep(1.0 - sw, 1.1, k);
@@ -186,7 +180,7 @@ void big_stars(vec2 P, inout vec3 col) {
             vec2 center = (vec2(id) + 0.1 + 0.8 * vec2(rnd(id, 101u), rnd(id, 102u))) * CELL;
             vec2 dv = P - center;
             float d = length(dv);
-            float pulse = 1.0 + 0.05 * sin(time * (0.6 + rnd(id, 107u)) + 6.2831 * rnd(id, 108u));
+            float pulse = 1.0 + 0.05 * sin(game_time * (0.6 + rnd(id, 107u)) + 6.2831 * rnd(id, 108u));
             float size = mix(0.022, 0.055, pow(rnd(id, 103u), 1.5)) * pulse;
             if (d > size * 6.5) continue;
 
@@ -195,7 +189,7 @@ void big_stars(vec2 P, inout vec3 col) {
                         pick < 0.70 ? vec3(1.00, 0.60, 0.10) :
                         pick < 0.88 ? vec3(1.00, 0.35, 0.65) :
                                       vec3(0.45, 1.00, 0.55);
-            vec3 light = mix(tint, vec3(1.0), 0.6);
+            vec3 lit = mix(tint, vec3(1.0), 0.6);
 
             // rays
             int N = 8 + int(rnd(id, 105u) * 7.0);
@@ -210,7 +204,7 @@ void big_stars(vec2 P, inout vec3 col) {
                 float rw = 0.10 + 0.25 * (1.0 - toon);                 // softer ray edges when realistic
                 ray = 1.0 - smoothstep(w - rw, w, abs(off));
             }
-            col = mix(col, light, ray * mix(0.55, 0.85, toon));
+            col = mix(col, lit, ray * mix(0.55, 0.85, toon));
 
             // halo: soft glow when realistic, flat disc when cartoon
             float halo_soft = exp(-d / (size * 1.4)) * 0.55;
@@ -219,8 +213,8 @@ void big_stars(vec2 P, inout vec3 col) {
 
             // orb: rim, body, white core
             float edge = px * 1.2 + size * 0.22 * (1.0 - toon);
-            col = mix(col, light, 1.0 - smoothstep(size - edge, size + edge, d));
-            col = mix(col, mix(tint, light, 0.45 * (1.0 - toon)), 1.0 - smoothstep(size * 0.78 - edge, size * 0.78 + edge, d));
+            col = mix(col, lit, 1.0 - smoothstep(size - edge, size + edge, d));
+            col = mix(col, mix(tint, lit, 0.45 * (1.0 - toon)), 1.0 - smoothstep(size * 0.78 - edge, size * 0.78 + edge, d));
             col = mix(col, vec3(1.0), 1.0 - smoothstep(size * 0.45 - edge, size * 0.45 + edge, d));
         }
     }
@@ -255,7 +249,7 @@ vec3 planet_surface(vec3 q, int type, ivec2 id, out float emis, out float gloss)
         gloss = 1.0 - band(h, sea, 0.012);
         float pol = band(abs(q.y) + (fbm3s(q * 5.0, 340u) - 0.5) * 0.25, 0.82, 0.015);
         col = mix(col, vec3(0.95, 0.98, 1.0), pol);
-        float cloud = band(fbm3s(q * 3.0 + vec3(time * 0.015, 0.0, 0.0), 350u), 0.64, 0.015);
+        float cloud = band(fbm3s(q * 3.0 + vec3(game_time * 0.015, 0.0, 0.0), 350u), 0.64, 0.015);
         col = mix(col, vec3(1.0), cloud);
         gloss *= (1.0 - pol) * (1.0 - cloud);
     } else if (type == 2) {                            // gas giant
@@ -330,7 +324,7 @@ void planets(vec2 P, inout vec3 col) {
     float ring_side = 0.0;
     if (has_ring) {
         float ra = 6.2831853 * rnd(id, 260u);
-        vec2 qr = mat2(cos(ra), sin(ra), -sin(ra), cos(ra)) * x;
+        vec2 qr = mat2(vec2(cos(ra), sin(ra)), vec2(-sin(ra), cos(ra))) * x;
         float open_amt = mix(0.16, 0.42, rnd(id, 261u));
         float rr = length(vec2(qr.x, qr.y / open_amt));
         float u = (rr - 1.35) / 0.65;
@@ -368,10 +362,10 @@ void planets(vec2 P, inout vec3 col) {
     if (cover > 0.0) {
         float z = sqrt(max(1.0 - dot(x, x), 0.0));
         vec3 n = vec3(x, z);
-        float a = time * (rnd(id, 207u) - 0.5) * 0.12 + 6.2831853 * rnd(id, 208u);
+        float a = game_time * (rnd(id, 207u) - 0.5) * 0.12 + 6.2831853 * rnd(id, 208u);
         vec3 q = vec3(cos(a) * n.x + sin(a) * n.z, n.y, -sin(a) * n.x + cos(a) * n.z);
         float tilt = (rnd(id, 209u) - 0.5) * 0.9;
-        q.xy = mat2(cos(tilt), sin(tilt), -sin(tilt), cos(tilt)) * q.xy;
+        q.xy = mat2(vec2(cos(tilt), sin(tilt)), vec2(-sin(tilt), cos(tilt))) * q.xy;
 
         float emis, gloss;
         vec3 surf = planet_surface(q, type, id, emis, gloss);
@@ -398,10 +392,10 @@ void planets(vec2 P, inout vec3 col) {
 }
 
 // ------------------------------------------------------------------ main
-void main() {
-    SEED = uint(seed);
-    S = mix(6.0, 1.0, toon);
-    vec2 p = (gl_FragCoord.xy - 0.5 * resolution) / unit;
+void fragment() {
+    // pixel position inside the rect, origin bottom-left (same convention as the OpenGL version)
+    vec2 frag = vec2(UV.x, 1.0 - UV.y) * rect_size;
+    vec2 p = (frag - 0.5 * rect_size) / unit;
 
     vec3 col = nebula(p + scroll * 0.10);
 
@@ -412,6 +406,6 @@ void main() {
 
     planets(p + scroll * 0.6, col);
 
-    col += (rnd(ivec2(gl_FragCoord.xy), 999u) - 0.5) / 255.0;       // dither, hides banding in smooth gradients
-    fragColor = vec4(col, 1.0);
+    col += (rnd(ivec2(frag), 999u) - 0.5) / 255.0;       // dither, hides banding in smooth gradients
+    COLOR = vec4(col, 1.0);
 }
