@@ -63,6 +63,18 @@ offset_right = 13.0
 offset_bottom = 54.0
 label_settings = SubResource("LabelSettings_df3pf")
 
+[node name="Label2" type="Label" parent="Control" unique_id=1058505703]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = 1260.0
+offset_top = 64.0
+offset_right = 1261.0
+offset_bottom = 88.0
+grow_horizontal = 0
+label_settings = SubResource("LabelSettings_df3pf")
+
 [node name="HBoxContainer" type="HBoxContainer" parent="Control" unique_id=566427608]
 layout_mode = 0
 offset_left = 12.0
@@ -92,6 +104,7 @@ layout_mode = 2
 texture = ExtResource("3_c6r48")
 
 [node name="Intro" type="Control" parent="." unique_id=982021755]
+visible = false
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -190,3 +203,4 @@ label_settings = SubResource("LabelSettings_gyat4")
 [node name="ShaderBackground" parent="." unique_id=1358120810 instance=ExtResource("7_otx6x")]
 
 [connection signal="pressed" from="Control/Button" to="." method="_on_button_pressed"]
+[connection signal="through" from="Intro" to="." method="_on_intro_through"]

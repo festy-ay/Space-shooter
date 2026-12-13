@@ -4,7 +4,7 @@ signal through()
 
 
 # Called when the node enters the scene tree for the first time.
-func _ready() -> void:
+func intro() -> void:
 	var tween = create_tween()
 	tween.tween_property($TextureRect, 'modulate', 1, 2).from(0)
 	await tween.finished
