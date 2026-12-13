@@ -1,0 +1,47 @@
+[gd_scene format=3 uid="uid://k5wa6j7e33jv"]
+
+[ext_resource type="PackedScene" uid="uid://c8pfw2hu4ivnh" path="res://Player/player.tscn" id="1_u52ul"]
+[ext_resource type="Script" uid="uid://bdf1tmn8i50kj" path="res://level.gd" id="1_vonw3"]
+[ext_resource type="Shader" uid="uid://b6bx5ymy6yjjh" path="res://Shader/space_bg.gdshader" id="2_0b4ue"]
+[ext_resource type="Script" uid="uid://dnvx2opvb5f0o" path="res://Shader/space_bg.gd" id="3_f2txt"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_df3pf"]
+shader = ExtResource("2_0b4ue")
+shader_parameter/rect_size = Vector2(1368, 768)
+shader_parameter/unit = 768.0
+shader_parameter/game_time = 0.0
+shader_parameter/seed = 12345
+shader_parameter/scroll = Vector2(0, 0)
+shader_parameter/toon = 0.4
+shader_parameter/nebula_amount = 1.0
+shader_parameter/star_density = 1.0
+shader_parameter/bigstar_chance = 0.45
+shader_parameter/planet_chance = 0.55
+
+[node name="Level" type="Node2D" unique_id=1733357936]
+script = ExtResource("1_vonw3")
+
+[node name="Background" type="CanvasLayer" parent="." unique_id=2026658243]
+layer = -1
+
+[node name="ColorRect" type="ColorRect" parent="Background" unique_id=712221614]
+material = SubResource("ShaderMaterial_df3pf")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("3_f2txt")
+
+[node name="Meteors" type="Node2D" parent="." unique_id=645317502]
+
+[node name="MeteorSpawnTimer" type="Timer" parent="Meteors" unique_id=1286633574]
+wait_time = 1.1
+autostart = true
+
+[node name="Lasers" type="Node2D" parent="." unique_id=208905247]
+
+[node name="Player" parent="." unique_id=1156402483 instance=ExtResource("1_u52ul")]
+
+[connection signal="timeout" from="Meteors/MeteorSpawnTimer" to="." method="_on_meteor_spawn_timer_timeout"]
+[connection signal="laser" from="Player" to="." method="_on_player_laser"]

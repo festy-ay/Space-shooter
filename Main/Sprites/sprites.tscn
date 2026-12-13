@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://5ey383lhrjh7"]
+
+[ext_resource type="Script" uid="uid://bk20vlsyc3nkg" path="res://Sprites/sprites.gd" id="1_cx05t"]
+
+[node name="Sprites" type="Area2D" unique_id=1856942273]
+script = ExtResource("1_cx05t")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1224008942]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=2022285837]
+
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]

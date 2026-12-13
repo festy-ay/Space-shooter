@@ -1,0 +1,212 @@
+[gd_scene format=3 uid="uid://dl4fbt0yr5naq"]
+
+[ext_resource type="Texture2D" uid="uid://bj6cx6vw88qke" path="res://Images/Meteor/01.png" id="1_lkbtl"]
+[ext_resource type="PackedScene" uid="uid://5ey383lhrjh7" path="res://Sprites/sprites.tscn" id="1_xa25r"]
+[ext_resource type="Texture2D" uid="uid://br4pbqkli0hsu" path="res://Images/Meteor/02.png" id="2_xa25r"]
+[ext_resource type="Script" uid="uid://bbae5od6t50i3" path="res://Sprites/Meteor/meteor.gd" id="2_ynmvh"]
+[ext_resource type="Texture2D" uid="uid://62f6cmh44rd7" path="res://Images/Meteor/03.png" id="3_ynmvh"]
+[ext_resource type="Texture2D" uid="uid://bo4phlbsmy5f6" path="res://Images/Meteor/04.png" id="4_1c8v8"]
+[ext_resource type="Texture2D" uid="uid://buajbuvphnxxg" path="res://Images/Meteor/05.png" id="5_onaln"]
+[ext_resource type="Texture2D" uid="uid://cealk8wajcucq" path="res://Images/Meteor/06.png" id="6_t4jm3"]
+[ext_resource type="Texture2D" uid="uid://ccra5uwjm73kl" path="res://Images/Meteor/07.png" id="7_qm6bq"]
+[ext_resource type="Texture2D" uid="uid://f48ijwkqkvy3" path="res://Images/Meteor/08.png" id="8_uklr6"]
+[ext_resource type="Texture2D" uid="uid://qes80chh5eiq" path="res://Images/Sun/01.png" id="9_b6r6g"]
+[ext_resource type="Texture2D" uid="uid://dcvical5r025e" path="res://Images/Sun/02.png" id="10_rcale"]
+[ext_resource type="Texture2D" uid="uid://17egkjfkpt8n" path="res://Images/Sun/03.png" id="11_6rtlw"]
+[ext_resource type="Texture2D" uid="uid://n1iltw63lnj8" path="res://Images/Sun/04.png" id="12_6a1t6"]
+[ext_resource type="Texture2D" uid="uid://crjqe7sedhyhw" path="res://Images/Sun/05.png" id="13_weyqe"]
+[ext_resource type="Texture2D" uid="uid://bs7r5b7lmregk" path="res://Images/Sun/06.png" id="14_mgrq6"]
+[ext_resource type="Texture2D" uid="uid://cxrge3lql6ae4" path="res://Images/Sun/07.png" id="15_mk317"]
+[ext_resource type="Texture2D" uid="uid://e1gnn4th18p0" path="res://Images/Sun/08.png" id="16_372cf"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_ugjjw"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_lkbtl")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_xa25r")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_ynmvh")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_1c8v8")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_onaln")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_t4jm3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_qm6bq")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_uklr6")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("9_b6r6g")
+}, {
+"duration": 1.0,
+"texture": ExtResource("10_rcale")
+}, {
+"duration": 1.0,
+"texture": ExtResource("11_6rtlw")
+}, {
+"duration": 1.0,
+"texture": ExtResource("12_6a1t6")
+}, {
+"duration": 1.0,
+"texture": ExtResource("13_weyqe")
+}, {
+"duration": 1.0,
+"texture": ExtResource("14_mgrq6")
+}, {
+"duration": 1.0,
+"texture": ExtResource("15_mk317")
+}, {
+"duration": 1.0,
+"texture": ExtResource("16_372cf")
+}],
+"loop": 0,
+"name": &"explosion",
+"speed": 5.0
+}]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_cx05t"]
+radius = 38.0
+height = 80.0
+
+[sub_resource type="Animation" id="Animation_ynmvh"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("AnimatedSprite2D:animation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [&"default"]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("AnimatedSprite2D:frame")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [0]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("AnimatedSprite2D:scale")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(1, 1)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("AnimatedSprite2D:modulate")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 1)]
+}
+
+[sub_resource type="Animation" id="Animation_1c8v8"]
+resource_name = "explode"
+step = 0.125
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("AnimatedSprite2D:animation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [&"explosion"]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("AnimatedSprite2D:frame")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [0, 1, 2, 3, 4, 5, 6, 7]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("AnimatedSprite2D:scale")
+tracks/2/interp = 2
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 1),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector2(0.45, 0.45), Vector2(1.5, 1.5)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("AnimatedSprite2D:modulate")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0.63, 1),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 1), Color(1, 1, 1, 0)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_onaln"]
+_data = {
+&"RESET": SubResource("Animation_ynmvh"),
+&"explode": SubResource("Animation_1c8v8")
+}
+
+[node name="Meteor" unique_id=1856942273 instance=ExtResource("1_xa25r")]
+collision_layer = 2
+collision_mask = 9
+script = ExtResource("2_ynmvh")
+
+[node name="AnimatedSprite2D" parent="." index="0" unique_id=1224008942]
+position = Vector2(-4, -16)
+sprite_frames = SubResource("SpriteFrames_ugjjw")
+autoplay = "default"
+
+[node name="CollisionShape2D" parent="." index="1" unique_id=2022285837]
+shape = SubResource("CapsuleShape2D_cx05t")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="2" unique_id=1370293879]
+libraries/ = SubResource("AnimationLibrary_onaln")
+
+[connection signal="area_entered" from="." to="." method="_on_area_entered"]

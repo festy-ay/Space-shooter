@@ -1,0 +1,25 @@
+[gd_scene format=3 uid="uid://cgdnh618fn5aw"]
+
+[ext_resource type="Script" uid="uid://l4jqwj4br88m" path="res://Globals/global.gd" id="1_2n7ea"]
+[ext_resource type="FontFile" uid="uid://bt1h6268yj4o3" path="res://Font/DejaVuSans.ttf" id="2_c6r48"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_df3pf"]
+font = ExtResource("2_c6r48")
+font_size = 20
+font_color = Color(1, 1, 0, 1)
+shadow_color = Color(1, 1, 1, 0)
+
+[node name="CanvasLayer" type="CanvasLayer" unique_id=1257686637]
+script = ExtResource("1_2n7ea")
+
+[node name="Control" type="Control" parent="." unique_id=852980775]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="Label" type="Label" parent="Control" unique_id=1240031299]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 23.0
+label_settings = SubResource("LabelSettings_df3pf")

@@ -1,0 +1,63 @@
+[gd_scene format=3 uid="uid://c8pfw2hu4ivnh"]
+
+[ext_resource type="Texture2D" uid="uid://2rx3fb1ybrot" path="res://Images/Spaceship/4.png" id="1_fhl08"]
+[ext_resource type="Script" uid="uid://ctux60ei7qpdq" path="res://Player/player.gd" id="1_vtle1"]
+[ext_resource type="Texture2D" uid="uid://bxhbh011f0011" path="res://Images/Spaceship/5.png" id="2_vtle1"]
+[ext_resource type="Texture2D" uid="uid://4y4fc5tr1nin" path="res://Images/Spaceship/6.png" id="3_od3ui"]
+[ext_resource type="Texture2D" uid="uid://b0uo723qffj27" path="res://Images/Spaceship/1.png" id="4_00tjw"]
+[ext_resource type="Texture2D" uid="uid://c0f17dv58efba" path="res://Images/Spaceship/2.png" id="5_x3vf3"]
+[ext_resource type="Texture2D" uid="uid://bfcg84x7tuuts" path="res://Images/Spaceship/3.png" id="6_apopc"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_df3pf"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_fhl08")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_vtle1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_od3ui")
+}],
+"loop": 1,
+"name": &"accelerate",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("4_00tjw")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_x3vf3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_apopc")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 8.0
+}]
+
+[node name="Player" type="CharacterBody2D" unique_id=1156402483]
+scale = Vector2(0.6, 0.6)
+collision_mask = 0
+script = ExtResource("1_vtle1")
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="." unique_id=1997591561]
+polygon = PackedVector2Array(-1, -227, 4, -224, 14, -193, 22, -171, 29, -162, 30, -154, 21, -152, 25, -118, 28, -112, 34, -78, 62, -51, 69, -47, 70, -62, 74, -63, 75, -51, 78, -51, 78, -12, 75, -7, 67, -14, 48, -14, 42, -10, 38, 1, 19, 1, 16, -3, 15, 3, -15, 3, -18, -3, -20, 1, -40, 1, -43, -10, -50, -14, -69, -15, -74, -8, -79, -10, -80, -51, -76, -50, -76, -62, -73, -64, -71, -46, -62, -51, -36, -77, -29, -101, -29, -111, -26, -117, -22, -152, -31, -152, -31, -162, -20, -176, -6, -222)
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=257847242]
+sprite_frames = SubResource("SpriteFrames_df3pf")
+autoplay = "default"
+frame_progress = 0.74131674
+
+[node name="LaserCooldownTimer" type="Timer" parent="." unique_id=626694628]
+wait_time = 0.6
+
+[node name="LaserStartPositions" type="Node2D" parent="." unique_id=1053834903]
+
+[node name="Marker2D" type="Marker2D" parent="LaserStartPositions" unique_id=893192807]
+position = Vector2(-1, -226)
+
+[connection signal="timeout" from="LaserCooldownTimer" to="." method="_on_laser_cooldown_timer_timeout"]
