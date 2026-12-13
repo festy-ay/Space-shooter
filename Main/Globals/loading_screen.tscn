@@ -1,0 +1,113 @@
+[gd_scene format=3 uid="uid://df3quhvyooptw"]
+
+[ext_resource type="Script" uid="uid://ctqasfmat6noo" path="res://Globals/loading_screen.gd" id="1_mtkdn"]
+[ext_resource type="FontFile" uid="uid://bt1h6268yj4o3" path="res://Font/DejaVuSans.ttf" id="2_68ppd"]
+[ext_resource type="Script" uid="uid://ttg5kg50jl2a" path="res://Globals/welcome_screen.gd" id="3_mlv5h"]
+[ext_resource type="Texture2D" uid="uid://dftrvdy7qctuk" path="res://Images/festy_frame1.png" id="4_744ry"]
+[ext_resource type="Texture2D" uid="uid://beb4ujrb4ujwu" path="res://Images/festy_frame2.png" id="5_8utyp"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_df3pf"]
+font = ExtResource("2_68ppd")
+font_size = 70
+font_color = Color(0.1882353, 1, 0.1254902, 1)
+
+[node name="LoadingScreen" type="CanvasLayer" unique_id=1589357966]
+script = ExtResource("1_mtkdn")
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=1480017532]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.1882353, 0.1882353, 0.1882353, 1)
+
+[node name="ProgressBar" type="ProgressBar" parent="ColorRect" unique_id=587174512]
+layout_mode = 0
+offset_left = 305.0
+offset_top = 370.0
+offset_right = 1062.0
+offset_bottom = 397.0
+
+[node name="CenterContainer" type="CenterContainer" parent="ColorRect/ProgressBar" unique_id=1613180721]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -286.5
+offset_top = -127.0
+offset_right = 286.5
+offset_bottom = -45.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="Label2" type="Label" parent="ColorRect/ProgressBar/CenterContainer" unique_id=1807339449]
+layout_mode = 2
+offset_transform_enabled = true
+text = "Loading Game..."
+label_settings = SubResource("LabelSettings_df3pf")
+
+[node name="CenterContainer2" type="CenterContainer" parent="ColorRect/ProgressBar" unique_id=46401736]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -0.5
+offset_top = 23.0
+offset_right = 0.5
+offset_bottom = 46.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="Status" type="Label" parent="ColorRect/ProgressBar/CenterContainer2" unique_id=851738289]
+layout_mode = 2
+
+[node name="ColorRect2" type="ColorRect" parent="." unique_id=351943574]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.1882353, 0.1882353, 0.1882353, 1)
+script = ExtResource("3_mlv5h")
+
+[node name="TextureRect" type="TextureRect" parent="ColorRect2" unique_id=473036658]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -250.0
+offset_top = -250.0
+offset_right = 250.0
+offset_bottom = 250.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("4_744ry")
+
+[node name="TextureRect2" type="TextureRect" parent="ColorRect2" unique_id=584202500]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -250.0
+offset_top = -250.0
+offset_right = 250.0
+offset_bottom = 250.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("5_8utyp")
+
+[node name="Timer" type="Timer" parent="ColorRect2" unique_id=1277298128]
+wait_time = 0.125
+autostart = true
+
+[connection signal="timeout" from="ColorRect2/Timer" to="ColorRect2" method="_on_timer_timeout"]
