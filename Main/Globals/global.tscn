@@ -4,49 +4,166 @@
 [ext_resource type="FontFile" uid="uid://bt1h6268yj4o3" path="res://Font/DejaVuSans.ttf" id="2_c6r48"]
 [ext_resource type="Texture2D" uid="uid://cj78qncqx31fr" path="res://Images/heart.png" id="3_c6r48"]
 [ext_resource type="Texture2D" uid="uid://b7r4gtsihxf6v" path="res://Images/pause.png" id="4_77c17"]
-[ext_resource type="Script" uid="uid://ddh3b2eyerpu2" path="res://Globals/intro.gd" id="5_c0pxt"]
+[ext_resource type="Script" uid="uid://ddh3b2eyerpu2" path="res://Globals/Intro/intro.gd" id="5_c0pxt"]
 [ext_resource type="Texture2D" uid="uid://0g8kywai4on1" path="res://Images/icon.png" id="6_24ueu"]
+[ext_resource type="Script" uid="uid://cr7wj4cqq0onr" path="res://Globals/Intro/game_name.gd" id="7_24ueu"]
 [ext_resource type="PackedScene" uid="uid://dvxay36kxfqt7" path="res://Shader/sapce_bg.tscn" id="7_otx6x"]
+[ext_resource type="PackedScene" uid="uid://df3quhvyooptw" path="res://Globals/LoadingScreen/loading_screen.tscn" id="9_otx6x"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_df3pf"]
 font = ExtResource("2_c6r48")
 font_size = 20
 font_color = Color(0.91764706, 1, 0, 1)
-shadow_color = Color(1, 1, 1, 0)
+shadow_size = 2
+shadow_color = Color(1, 0, 0, 1)
 
-[sub_resource type="LabelSettings" id="LabelSettings_8rlm4"]
+[sub_resource type="LabelSettings" id="LabelSettings_otx6x"]
 font = ExtResource("2_c6r48")
 font_size = 20
-font_color = Color(1, 1, 0, 1)
-
-[sub_resource type="LabelSettings" id="LabelSettings_28ben"]
-font = ExtResource("2_c6r48")
-font_size = 70
-font_color = Color(1, 1, 0, 1)
+font_color = Color(0.91764706, 1, 0, 1)
+outline_size = 20
+outline_color = Color(0.3137255, 0.3137255, 0.3137255, 1)
+shadow_size = 2
+shadow_color = Color(1, 0, 0, 1)
 
 [sub_resource type="LabelSettings" id="LabelSettings_gyat4"]
 font = ExtResource("2_c6r48")
 font_size = 20
 font_color = Color(1, 1, 0, 1)
+outline_size = 2
+outline_color = Color(1, 0, 0, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_8rlm4"]
+font = ExtResource("2_c6r48")
+font_size = 20
+font_color = Color(1, 1, 0, 1)
+shadow_size = 2
+shadow_color = Color(1, 0, 0, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_28ben"]
+font = ExtResource("2_c6r48")
+font_size = 20
+font_color = Color(1, 1, 0, 1)
+shadow_size = 2
+shadow_color = Color(1, 0, 0, 1)
 
 [node name="CanvasLayer" type="CanvasLayer" unique_id=1257686637]
 script = ExtResource("1_2n7ea")
 
-[node name="Control" type="Control" parent="." unique_id=852980775]
+[node name="UI" type="Control" parent="." unique_id=852980775]
+visible = false
 layout_mode = 3
-anchors_preset = 0
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 
-[node name="Button" type="Button" parent="Control" unique_id=1023618387]
+[node name="HBoxContainer" type="HBoxContainer" parent="UI" unique_id=566427608]
+layout_mode = 0
+offset_left = 12.0
+offset_top = 10.0
+offset_right = 592.0
+offset_bottom = 110.0
+scale = Vector2(0.15, 0.15)
+theme_override_constants/separation = 20
+
+[node name="TextureRect1" type="TextureRect" parent="UI/HBoxContainer" unique_id=1770182348]
+layout_mode = 2
+texture = ExtResource("3_c6r48")
+
+[node name="TextureRect2" type="TextureRect" parent="UI/HBoxContainer" unique_id=1871233392]
+layout_mode = 2
+texture = ExtResource("3_c6r48")
+
+[node name="TextureRect3" type="TextureRect" parent="UI/HBoxContainer" unique_id=724342665]
+layout_mode = 2
+texture = ExtResource("3_c6r48")
+
+[node name="TextureRect4" type="TextureRect" parent="UI/HBoxContainer" unique_id=1996055808]
+layout_mode = 2
+texture = ExtResource("3_c6r48")
+
+[node name="TextureRect5" type="TextureRect" parent="UI/HBoxContainer" unique_id=1499840632]
+layout_mode = 2
+texture = ExtResource("3_c6r48")
+
+[node name="Label" type="Label" parent="UI" unique_id=1240031299]
+layout_mode = 0
+offset_left = 12.0
+offset_top = 30.0
+offset_right = 13.0
+offset_bottom = 54.0
+label_settings = SubResource("LabelSettings_df3pf")
+
+[node name="MarginContainer" type="MarginContainer" parent="UI" unique_id=423017195]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -136.0
+offset_bottom = 100.0
+grow_horizontal = 0
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 20
+
+[node name="VBoxContainer" type="VBoxContainer" parent="UI/MarginContainer" unique_id=801674241]
+layout_mode = 2
+
+[node name="Score" type="Label" parent="UI/MarginContainer/VBoxContainer" unique_id=1058505703]
+layout_mode = 2
+text = "Score: 0"
+label_settings = SubResource("LabelSettings_df3pf")
+
+[node name="NextLevel" type="Label" parent="UI/MarginContainer/VBoxContainer" unique_id=279168003]
+layout_mode = 2
+text = "Next Level: 20meteors"
+label_settings = SubResource("LabelSettings_df3pf")
+
+[node name="HighScore" type="Label" parent="UI/MarginContainer/VBoxContainer" unique_id=746370646]
+layout_mode = 2
+text = "High Score: 0"
+label_settings = SubResource("LabelSettings_df3pf")
+
+[node name="MarginContainer2" type="MarginContainer" parent="UI" unique_id=1781978315]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -78.0
+offset_top = -72.0
+offset_right = 78.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/margin_bottom = 20
+
+[node name="VBoxContainer" type="VBoxContainer" parent="UI/MarginContainer2" unique_id=1205655723]
+layout_mode = 2
+
+[node name="Level" type="Label" parent="UI/MarginContainer2/VBoxContainer" unique_id=1259361166]
+layout_mode = 2
+text = "Player Level: 0"
+label_settings = SubResource("LabelSettings_otx6x")
+
+[node name="Difficulty" type="Label" parent="UI/MarginContainer2/VBoxContainer" unique_id=164388041]
+layout_mode = 2
+text = "Difficulty Level: 1"
+label_settings = SubResource("LabelSettings_otx6x")
+
+[node name="Button" type="Button" parent="UI" unique_id=1023618387]
+process_mode = 3
 layout_mode = 1
 anchors_preset = 3
 anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 1283.0
-offset_top = 683.0
-offset_right = 1844.0
-offset_bottom = 1244.0
+offset_left = -94.0
+offset_top = -94.0
+offset_right = 467.0
+offset_bottom = 467.0
 grow_horizontal = 0
 grow_vertical = 0
 scale = Vector2(0.15, 0.15)
@@ -55,56 +172,8 @@ icon = ExtResource("4_77c17")
 flat = true
 icon_alignment = 1
 
-[node name="Label" type="Label" parent="Control" unique_id=1240031299]
-layout_mode = 1
-offset_left = 12.0
-offset_top = 30.0
-offset_right = 13.0
-offset_bottom = 54.0
-label_settings = SubResource("LabelSettings_df3pf")
-
-[node name="Label2" type="Label" parent="Control" unique_id=1058505703]
-layout_mode = 1
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = 1260.0
-offset_top = 64.0
-offset_right = 1261.0
-offset_bottom = 88.0
-grow_horizontal = 0
-label_settings = SubResource("LabelSettings_df3pf")
-
-[node name="HBoxContainer" type="HBoxContainer" parent="Control" unique_id=566427608]
-layout_mode = 0
-offset_left = 12.0
-offset_top = 10.0
-offset_right = 528.0
-offset_bottom = 110.0
-scale = Vector2(0.2, 0.2)
-
-[node name="TextureRect" type="TextureRect" parent="Control/HBoxContainer" unique_id=1770182348]
-layout_mode = 2
-texture = ExtResource("3_c6r48")
-
-[node name="TextureRect2" type="TextureRect" parent="Control/HBoxContainer" unique_id=1871233392]
-layout_mode = 2
-texture = ExtResource("3_c6r48")
-
-[node name="TextureRect3" type="TextureRect" parent="Control/HBoxContainer" unique_id=724342665]
-layout_mode = 2
-texture = ExtResource("3_c6r48")
-
-[node name="TextureRect4" type="TextureRect" parent="Control/HBoxContainer" unique_id=1996055808]
-layout_mode = 2
-texture = ExtResource("3_c6r48")
-
-[node name="TextureRect5" type="TextureRect" parent="Control/HBoxContainer" unique_id=1499840632]
-layout_mode = 2
-texture = ExtResource("3_c6r48")
-
 [node name="Intro" type="Control" parent="." unique_id=982021755]
-visible = false
+process_mode = 4
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -127,8 +196,10 @@ offset_bottom = 250.0
 grow_horizontal = 2
 grow_vertical = 2
 texture = ExtResource("6_24ueu")
+script = ExtResource("7_24ueu")
 
-[node name="Label" type="Label" parent="Intro" unique_id=97416531]
+[node name="VBoxContainer" type="VBoxContainer" parent="Intro" unique_id=643720721]
+visible = false
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -136,11 +207,20 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -556.5
-offset_top = -363.0
+offset_top = -377.0
 offset_right = 556.5
-offset_bottom = 363.0
+offset_bottom = 377.0
 grow_horizontal = 2
 grow_vertical = 2
+
+[node name="Label2" type="Label" parent="Intro/VBoxContainer" unique_id=419722916]
+layout_mode = 2
+text = "Welcome to Space Shooter by festy-Ay!"
+label_settings = SubResource("LabelSettings_gyat4")
+horizontal_alignment = 1
+
+[node name="Label" type="Label" parent="Intro/VBoxContainer" unique_id=97416531]
+layout_mode = 2
 text = "Controls:
 - Move the mouse pointer or use 'A'-'D' keys or left & right arrow keys to move the spaceship sideways
 - Press W, Up Arrow, Left Ctrl or Right Click to accelerate
@@ -170,37 +250,30 @@ Note that if you do not start scoring points from difficulty level 1, the laser 
     of the player's own level."
 label_settings = SubResource("LabelSettings_8rlm4")
 
-[node name="Indicator" type="Label" parent="Intro/Label" unique_id=1237254817]
+[node name="Indicator" type="Label" parent="Intro" unique_id=1237254817]
 visible = false
 layout_mode = 1
-anchors_preset = 7
-anchor_left = 0.5
+anchors_preset = 3
+anchor_left = 1.0
 anchor_top = 1.0
-anchor_right = 0.5
+anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 61.0
-offset_top = 20.0
-offset_right = 101.0
-offset_bottom = 102.0
-grow_horizontal = 2
+offset_left = -187.0
+offset_top = -24.0
+grow_horizontal = 0
 grow_vertical = 0
+offset_transform_enabled = true
+offset_transform_position = Vector2(-10, -10)
+text = "Click to continue..."
 label_settings = SubResource("LabelSettings_28ben")
-
-[node name="Label2" type="Label" parent="Intro/Label" unique_id=419722916]
-layout_mode = 1
-anchors_preset = 5
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -198.0
-offset_top = -20.0
-offset_right = 198.0
-offset_bottom = 31.0
-grow_horizontal = 2
-text = "Welcome to Space Shooter by festy-Ay!
-"
-label_settings = SubResource("LabelSettings_gyat4")
+horizontal_alignment = 2
 
 [node name="ShaderBackground" parent="." unique_id=1358120810 instance=ExtResource("7_otx6x")]
+process_mode = 4
 
-[connection signal="pressed" from="Control/Button" to="." method="_on_button_pressed"]
-[connection signal="through" from="Intro" to="." method="_on_intro_through"]
+[node name="LoadingScreen" parent="." unique_id=1589357966 instance=ExtResource("9_otx6x")]
+
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=983488112]
+autoplay = true
+
+[connection signal="pressed" from="UI/Button" to="." method="_on_button_pressed"]

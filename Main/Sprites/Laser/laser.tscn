@@ -1,7 +1,6 @@
 [gd_scene format=3 uid="uid://dsrs1ewpor62a"]
 
 [ext_resource type="Script" uid="uid://btu1uw6frpv8h" path="res://Sprites/Laser/laser.gd" id="1_7mewr"]
-[ext_resource type="Texture2D" uid="uid://5bun04y2ynry" path="res://Images/laser.png" id="1_mmtqy"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_df3pf"]
 radius = 4.0
@@ -16,11 +15,14 @@ script = ExtResource("1_7mewr")
 shape = SubResource("CapsuleShape2D_df3pf")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1485142768]
-texture = ExtResource("1_mmtqy")
 
 [node name="Timer" type="Timer" parent="." unique_id=1095649363]
 wait_time = 3.0
+one_shot = true
 autostart = true
+ignore_time_scale = true
+
+[node name="AudioStreamPlayer2D" type="AudioStreamPlayer2D" parent="." unique_id=1358940695]
 
 [connection signal="area_entered" from="." to="." method="_on_area_entered"]
 [connection signal="timeout" from="Timer" to="." method="_on_timer_timeout"]

@@ -1,18 +1,10 @@
 ![Game Loading](Screenshots/loading.png)
 ![Game Loading](Screenshots/done_loading.png)
-![Game](Screenshots/game.png)
 ![Game](Screenshots/game_f.png)
 
-This is a space shooter game created using pygame. This game can only be played on a device that accepts mouse and keyboard inputs.
-This game can now run on touchscreen devices!, the demo is available to try [here](https://festy-ay.github.io/Space-shooter/) !.
+This is a space shooter game created Godot Game Engine. 
+This release is stil a demo and is available to try [here](https://festy-ay.github.io/Space-shooter/) !.
 
-## Download
-
-Grab the latest game build from the **[Releases Page](../../releases/latest)**.
-Or play the online demo [here](https://festy-ay.github.io/Space-shooter/)
-
-The Linux version of this game was created using pyinstaller in a Linux PC as I use Kubuntu OS and the windows version was built in a Windows 10 Virtual Machine.
-Both versions are tested and now work properly on both platforms.
 
 ## Game Resources
 For image resources like the Spaceship, Meteor, Sun, Orb and the game's icon, they were google searched, screenshot from the search page and processed with AI to get the achieved result. Due to licenses and cost of the images, I had to screenshot them online and prompt Gemmini to generate a similar photo, but since I use the free version of Gemmini it couldn't generate images with transparent pixels and neither could it generate frame by frame photos and gave me a spritesheet instead. I prompted claude and it created a website that divides the spritesheet and after divididing it I then used https://www.remove.bg/ and https://www.photoroom.com/tools/background-remover to remove the background of each image before I was able to use them in the game. There are some images that gemmini couldn't generate a new one for me and I had to use the screenshoted format that way, slice it and remove the background.
@@ -25,7 +17,7 @@ They include all sound files found in: https://github.com/clear-code-projects/5g
 
 The font used in the game is open source (see [DejaVuFont License](/Main/Font/LICENSE))
 
-The background used in the game is written in GLSL shader language (see [here](Main/Shader/space_bg_blend.frag)). It is AI generated using Claude AI and modified to fit the game. In [main.py](/Main/main.py) moderngl was used to render it as a background for the game and as for displaying sprites and other elements of the game, a transparent overlay had to be created for other things to be drawn on.
+The background used in the game is written in GDshader (see [here](Main/Shader/space_bg.gdshader)). It is AI generated using Claude AI and modified to fit the game.
 
 For more info on the shader, [see my chat with Claude](https://claude.ai/share/d2a5e625-3a61-4e1f-a789-8899c3d718e4) or browse online for more resources.
 And plese do not that I have limited knowledge on bias and content sharing online so a comment telling me about anything I shared or said that isn't meant to be so would help 🙏
@@ -46,66 +38,9 @@ To pause the game, you can either click/press the Return (or Enter) key, or you 
 
 Touch movement inputs in pygame are recieved as continous clicks and pointer movement (cursor position and left click). Consequentially, the spaceship can move left and right while continously shooting and you can press the pause button to pause the game and touch anywhere on the screen to unpause it. However, you cannot accelerate since touch inputs are recieved in pygame as left clicks and not right clicks.
 
-## Demo
-![Game Online Demo](Screenshots/Demo.png)
-
-Since it's still the same game the only thing different is some specific codes used in their environments to download resources and draw elements. This logic is cleanly seperated with the 'IS_WEB' method in line 15 Game.__init__ in [Main/main.py](Main/main.py)
-The Demo was created using pygbag and pushed to guthub for general public.
-You can make your reseach to know how to use pygbag and modify your code for it's use case.
-I particularly had problems creating the demo as I didn't know how to use pygbag and my code kept failing only in the browser.
-One thing that can help there is; instead of using http://localhost:port, use http://127.0.0.1:port (change port to the port you are hosting it on your PC). This affected my game mainly bacause some resources are downloaded during runtime.
-Also ensure to add 'await asyncio.sleep(0)' to ALL while loops in your code.
-It prevents the browser from crashing and don't let your window be opened for too long without calling pygame.event.get()
-
-As for the background of the demo, I made four long scrollable photos of the shader used for the main game, AI helped a lot here. Since moderngl isn't compatible with pygbag to run on the web and there would be issues running GLSL on the web, four repeatable and scrollable photo frames of the shader were created and a random one is selected when the game starts and when you restart the game after losing.
-The files are [here (the one's that end in .png)](/Main/Shader/)
-
-## Features and Rules
-The desktop version of the game can now run in a maximised window and can be adjusted at runtime, the cursor was also changed to use your system's crosshair cursor for both the desktop and demo versions.
-
-The game only counts high scores across replays of the same gaming session and not across different gaming sessions.
-
-There is also a healing orb that nearly resembles a blue star from the background shader but is animated. It adds one health to the player and the player can only have maximum of 5 health.
-
-There is also difficulties attached to the game starting from 1 and max of 9, along side player level that is determined by how many meteors have been destroyed since the beginning of the gaming session. As the player level increases, the laser cooldown time reduces and the laser speed increases but is mostly noticable at level 5 and above. So if you start the game from difficulty level 1 and don't score points to upgrade the player level, it becomes very hard once you reach difficulty level 4 or 5 as the difficulty level increases every minute regardless of the player's level!.
-As the player's level increases, the number of laser shot also increase at certain levels.
-
-As for collisions in the game, the game uses pygame.collidesprite but since it can be hardware intensive, the function states that it would use the mask provided by the sprite if it has one so masks were generated from certain frames of some sprites and used as the sprite mask for collision. This prevents collision with the player's exhaust fire (which isn't fully captured as the player is locked to the buttom of the display) and meteors and vise versa, so subsiquently you many notice the laser not colliding with the meteor at the edges.
-see the 'mask' attribute of each sprite uder [player.py](Main/Code/player.py) and [sprite.py](Main/Code/sprites.py).
-
-![Pausing Game](Screenshots/game_p.png)
-You can now pause the game by pressing the enter (or return) or the pause icon at the bottom left of the screen!.
-
-When I initially added this feature, the game jumped each time I unpaused the game and the fix was to add 'clock.tick()' to the line right before the game is unpaused and it stops jumping (see line 391 & 376 Game.pause_game in main.py). I also had to make sure the time in he game is properly in sync and for that, I created the reference time variable that stores the extra time used when the game is paused or events where the game hasn't started yet and also to restart the game. A current time variable then kept this across all sprites and objects.
-When the game is unpaused, ther is a 3 seconds countdown betfore returning to the game.
-
-![Restarting Game](Screenshots/restart.png)
-When the game is lost and you restart, a loading screen is shown and an intentional 0.5 seconds delay is added.
-
-Lastly, if a download fails at the beginning of the game, instead of the other downloads also failing, it skips the failed download and proceeds to the other downloads printing out the error that made the initial download fail.
-
-## Errors (Most of these errors are from prevoius releases and have been resolved)
-![Irresponsive window error](Screenshots/Error.png)
-
-If your network is really slow and the download takes long to recieve response from the server, I couldn't find a way to call pygame.event.get()
-Once your system sees unattended events on ground then it marks the window as 'Not Responding', same thing happens in the browser.
-Sometimes I used to leave it alone and wait till the network responds or the attempt fails.
-
-![Unfinished Download](Screenshots/error(1).png)
-
-I even reduced the timeout from 30 to 15 seconds in the main game version and set a total of 50s download time for the web version and moved the downloading of the game_music (which is the largest) to be the last just to try to fix the problem.
-
-In case of unavailable network or failed downloads a pygame surface is drawn to replace the laser (see line 130 Game.after_init() of [main.py](/Main/main.py)). The game then continues without sound resources.
-
-![Windows version error](Screenshots/Windows%20download%20error.png)
-In the windows version of the game, the download at runtime feature was not working due to network cretificate verification error.
-This error was specific to the windows desktop environment and the main fix was to skip the network certificate verification process. (see get_assets in [func.py](Main/Code/func.py))
-![Error fixed](Screenshots/Windows%20error%20fixed.png)
-Consequently, you'll see the line 'Certificate verification failed, using unverified certificate!' at the beginnig of every download in the windows version.
 
 ## Credits
-I am a learner in pygame but not entirely new to python. I am really happy to have the chance to build a game like this and am satisfied with the result.
-This is my first pygame project and it was made possible through tutorials form Clear Code on YouTube: https://youtu.be/8OMghdHP-zs?si=DRn-YNZAkx4_Klh7
-The pause game icon is from: https://www.pngegg.com/en/png-bwomz
+I am a learner in Godot Game engine. I am really happy to have the chance to build a game like this and am satisfied with the result.
+This is project and was made possible through tutorials form Clear Code on YouTube
 The game icon is from: https://www.behance.net/gallery/191492931/Galaxy-Space-Shooter-Mobile-Game-Design-UIUX
 Credits to clear code and credits to Hack Club for hosting terra!.

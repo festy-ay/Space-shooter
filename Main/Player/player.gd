@@ -2,24 +2,16 @@ extends CharacterBody2D
 
 
 signal laser(pos: Vector2)
-signal health_refresh
 var mouse: bool = true
-var can_laser: bool = true
+var can_laser: bool = false
 const SPEED := 300.0
-var _health := 5
-
-var health: int:
-	set(value):
-		_health = value
-		health_refresh.emit()
-		if _health == 0: get_tree().quit()
-	get: return _health
-
 
 
 func _ready() -> void:
 	get_viewport().size_changed.connect(_on_viewport_resized)
 	_on_viewport_resized()
+	await Global.done
+	$LaserCooldownTimer.set_deferred('process_mode', PROCESS_MODE_INHERIT)
 
 func _on_viewport_resized() -> void:
 	var vh: float = get_viewport_rect().size.y
@@ -27,7 +19,6 @@ func _on_viewport_resized() -> void:
 
 
 func _process(_delta: float) -> void:
-
 	# input
 	var direction := Input.get_axis("left", "right")
 	var mouse_pos: Vector2 = get_global_mouse_position()
@@ -38,7 +29,7 @@ func _process(_delta: float) -> void:
 
 	# laser shooting input
 	if Input.is_action_pressed("attack") and can_laser:
-		can_laser = false; $LaserCooldownTimer.start(); laser.emit($LaserStartPositions/Marker2D.global_position)
+		can_laser = false; laser.emit($LaserStartPositions/Marker2D.global_position)
 
 	# accelerating
 	if Input.is_action_pressed("accelerate"):
