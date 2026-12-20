@@ -1,0 +1,10 @@
+[gd_resource type="LabelSettings" format=3 uid="uid://c7r871p8gg5j4"]
+
+[ext_resource type="FontFile" uid="uid://bt1h6268yj4o3" path="res://Font/DejaVuSans.ttf" id="1_lc60d"]
+
+[resource]
+font = ExtResource("1_lc60d")
+font_size = 20
+font_color = Color(0.91764706, 1, 0, 1)
+shadow_size = 2
+shadow_color = Color(1, 0, 0, 1)

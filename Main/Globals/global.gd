@@ -28,8 +28,8 @@ var player_health := 5:
 
 var time_spent := 0:
 	set(value):
-		$UI/Label.text = "Game time: %smins\nPress 'Enter' or click the pause icon to pause the game" % (round(((value / 1000.0) / 60.0) * 100) / 100)
-		time_spent = value
+		time_spent = value - reference_time
+		$UI/Label.text = "Game time: %smins\nPress 'Enter' or click the pause icon to pause the game" % (round(((time_spent / 1000.0) / 60.0) * 100) / 100)
 
 var current_level := 0:
 	set(value):
@@ -71,11 +71,6 @@ func _ready() -> void:
 	$UI.visible = true
 	reference_time = Time.get_ticks_msec()
 	done.emit()
-
-
-# Called every frame. 'delta' is the elapsed time since the previous frame.
-func _process(_delta: float) -> void:
-	time_spent = Time.get_ticks_msec() - reference_time
 
 
 func _on_button_pressed() -> void:
