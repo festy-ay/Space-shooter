@@ -56,6 +56,7 @@ frame_progress = 0.74131674
 process_mode = 4
 wait_time = 0.6
 autostart = true
+ignore_time_scale = true
 
 [node name="LaserStartPositions" type="Node2D" parent="." unique_id=1053834903]
 

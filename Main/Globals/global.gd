@@ -65,12 +65,17 @@ func _ready() -> void:
 		$AudioStreamPlayer.play()
 
 	$Intro.set_deferred('process_mode', PROCESS_MODE_INHERIT)
-	$ShaderBackground.set_deferred('process_mode', PROCESS_MODE_INHERIT)
+	$ShaderBackground.set_deferred('process_mode', PROCESS_MODE_PAUSABLE)
 	await get_tree().process_frame
 	await $Intro.done
 	$UI.visible = true
-	reference_time = Time.get_ticks_msec()
 	done.emit()
+	reference_time = Time.get_ticks_msec()
+
+
+func _process(_delta: float) -> void:
+	if reference_time:
+		time_spent = Time.get_ticks_msec()
 
 
 func _on_button_pressed() -> void:

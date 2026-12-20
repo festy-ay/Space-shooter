@@ -35,9 +35,6 @@ var _dot_time := 0.0
 func _ready() -> void:
 	progress_bar.min_value = 0.0
 	progress_bar.max_value = 100.0
-	await get_tree().create_timer(4.0).timeout
-	$ColorRect/AnimatedSprite2D.queue_free()
-	$ColorRect/VBoxContainer.visible = true
 	imports()
 
 
@@ -60,22 +57,17 @@ func _process(delta: float) -> void:
 			percent = 100.0 * got / total
 			_show("Downloading %s...\n(%.1f MB/%.1f MB) %.1f%%" % [_file_name, got / 1024.0 / 1024.0, total / 1024.0 / 1024.0, percent], percent, false)
 		elif got > 0:
-			_show("Downloading %s...\n%.1f KB" % [_file_name, got / 1024.0 / 1024.0], 50, false)
+			_show("Downloading %s...\n%.1f MB" % [_file_name, got / 1024.0 / 1024.0], 50, false)
 	elif _waiting_for_start:                             # animated dots after "Click or press space to begin"
 		_dot_time += delta
 		if _dot_time >= 0.5:
 			_dot_time = 0.0
 			_dots = (_dots + 1) % 4
 			_show(_start_text + ".".repeat(_dots))
-
-
-func _input(event: InputEvent) -> void:
-	if not _waiting_for_start:
-		return
-	if event.is_action_pressed("attack"):
-		_waiting_for_start = false
-		start_pressed.emit()
-		queue_free()
+		if Input.is_action_pressed("attack"):
+			_waiting_for_start = false
+			start_pressed.emit()
+			queue_free()
 
 
 ## Same job as your Python url_get(). Downloads `url` and returns
@@ -113,7 +105,7 @@ func url_get(url: String, loop := false) -> Variant:
 		if response[1] != 200:
 			return await _fail("Downloading %s failed: HTTP %d" % [_file_name, response[1]])
 		body = response[3]
-		_show("Downloaded %s (%.1f KB)" % [_file_name, body.size() / 1024.0 / 1024.0], 100.0, false)
+		_show("Downloaded %s (%.1f MB)" % [_file_name, body.size() / 1024.0 / 1024.0], 100.0, false)
 
 	var result: Variant = _decode(body, _file_name.get_extension().to_lower(), loop)
 	if result == null:
@@ -202,5 +194,3 @@ func imports() -> void:
 	_dots = 0
 	_dot_time = 0.0
 	_show(_start_text)
-	while _waiting_for_start:                             # _input() clears this flag on a click or space
-		await get_tree().process_frame

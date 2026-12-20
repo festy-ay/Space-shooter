@@ -11,7 +11,6 @@
 [ext_resource type="PackedScene" uid="uid://df3quhvyooptw" path="res://Globals/LoadingScreen/loading_screen.tscn" id="9_otx6x"]
 
 [node name="CanvasLayer" type="CanvasLayer" unique_id=1257686637]
-process_mode = 3
 script = ExtResource("1_2n7ea")
 
 [node name="UI" type="Control" parent="." unique_id=852980775]
@@ -137,14 +136,24 @@ flat = true
 icon_alignment = 1
 
 [node name="VBoxContainer" type="VBoxContainer" parent="UI" unique_id=559708466]
-layout_mode = 0
-offset_right = 40.0
-offset_bottom = 40.0
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -556.5
+offset_top = -377.0
+offset_right = 556.5
+offset_bottom = 377.0
+grow_horizontal = 2
+grow_vertical = 2
 
 [node name="Paused2" type="Label" parent="UI/VBoxContainer" unique_id=223640843]
 layout_mode = 2
 text = "Game Paused"
 label_settings = ExtResource("3_otx6x")
+horizontal_alignment = 1
 
 [node name="Paused" type="Label" parent="UI/VBoxContainer" unique_id=1025336908]
 layout_mode = 2
@@ -188,6 +197,7 @@ grow_vertical = 2
 script = ExtResource("5_c0pxt")
 
 [node name="TextureRect" type="TextureRect" parent="Intro" unique_id=831475714]
+modulate = Color(1, 1, 1, 0)
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5

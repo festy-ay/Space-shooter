@@ -17,9 +17,9 @@ func _ready() -> void:
 	finished = true
 
 
-func _process(_delta: float) -> void:
+func _input(event: InputEvent) -> void:
 	if not finished:
 		return
-	if Input.is_action_just_pressed("attack"):
+	if event.is_action_pressed("attack"):
 		done.emit()
 		queue_free()

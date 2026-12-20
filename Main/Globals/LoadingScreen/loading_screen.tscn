@@ -1,32 +1,14 @@
 [gd_scene format=3 uid="uid://df3quhvyooptw"]
 
 [ext_resource type="Script" uid="uid://ctqasfmat6noo" path="res://Globals/LoadingScreen/loading_screen.gd" id="1_17i6i"]
+[ext_resource type="Script" uid="uid://de724vbgiyant" path="res://Globals/LoadingScreen/animation.gd" id="2_17i6i"]
 [ext_resource type="FontFile" uid="uid://bt1h6268yj4o3" path="res://Font/DejaVuSans.ttf" id="2_rjamn"]
 [ext_resource type="Texture2D" uid="uid://dftrvdy7qctuk" path="res://Images/festy_frame1.png" id="4_xv0o7"]
 [ext_resource type="Texture2D" uid="uid://beb4ujrb4ujwu" path="res://Images/festy_frame2.png" id="5_dx7no"]
 
-[sub_resource type="LabelSettings" id="LabelSettings_df3pf"]
-font = ExtResource("2_rjamn")
-font_size = 70
-font_color = Color(0.1882353, 1, 0.1254902, 1)
-
 [sub_resource type="LabelSettings" id="LabelSettings_mdywp"]
 font = ExtResource("2_rjamn")
 font_size = 20
-
-[sub_resource type="SpriteFrames" id="SpriteFrames_df3pf"]
-animations = [{
-"frames": [{
-"duration": 1.0,
-"texture": ExtResource("4_xv0o7")
-}, {
-"duration": 1.0,
-"texture": ExtResource("5_dx7no")
-}],
-"loop": 1,
-"name": &"default",
-"speed": 8.0
-}]
 
 [node name="LoadingScreen" type="CanvasLayer" unique_id=1589357966]
 script = ExtResource("1_17i6i")
@@ -40,7 +22,6 @@ grow_vertical = 2
 color = Color(0.1882353, 0.1882353, 0.1882353, 1)
 
 [node name="VBoxContainer" type="VBoxContainer" parent="ColorRect" unique_id=1184816494]
-visible = false
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -55,12 +36,24 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/separation = 40
 
-[node name="Label2" type="Label" parent="ColorRect/VBoxContainer" unique_id=1807339449]
+[node name="CenterContainer" type="CenterContainer" parent="ColorRect/VBoxContainer" unique_id=579776140]
 layout_mode = 2
-offset_transform_enabled = true
-text = "Loading Game..."
-label_settings = SubResource("LabelSettings_df3pf")
-horizontal_alignment = 1
+size_flags_horizontal = 4
+size_flags_vertical = 0
+script = ExtResource("2_17i6i")
+
+[node name="TextureRect" type="TextureRect" parent="ColorRect/VBoxContainer/CenterContainer" unique_id=542781263]
+layout_mode = 2
+texture = ExtResource("4_xv0o7")
+
+[node name="TextureRect2" type="TextureRect" parent="ColorRect/VBoxContainer/CenterContainer" unique_id=655588920]
+visible = false
+layout_mode = 2
+texture = ExtResource("5_dx7no")
+
+[node name="Timer" type="Timer" parent="ColorRect/VBoxContainer/CenterContainer" unique_id=2100782171]
+wait_time = 0.125
+autostart = true
 
 [node name="ProgressBar" type="ProgressBar" parent="ColorRect/VBoxContainer" unique_id=587174512]
 layout_mode = 2
@@ -72,8 +65,4 @@ text = "Loading Game"
 label_settings = SubResource("LabelSettings_mdywp")
 horizontal_alignment = 1
 
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="ColorRect" unique_id=314577645]
-position = Vector2(684, 384)
-sprite_frames = SubResource("SpriteFrames_df3pf")
-autoplay = "default"
-frame_progress = 0.6595333
+[connection signal="timeout" from="ColorRect/VBoxContainer/CenterContainer/Timer" to="ColorRect/VBoxContainer/CenterContainer" method="_on_timer_timeout"]

@@ -10,11 +10,6 @@ func _ready() -> void:
 	$Meteors.set_deferred('process_mode', PROCESS_MODE_INHERIT)
 
 
-# Called every frame. 'delta' is the elapsed time since the previous frame.
-func _process(delta: float) -> void:
-	pass
-
-
 func _on_player_laser(pos: Vector2) -> void:
 	var laser = laser_scene.instantiate()
 	laser.position = pos

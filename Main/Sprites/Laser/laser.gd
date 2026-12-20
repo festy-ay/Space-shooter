@@ -23,7 +23,7 @@ func _on_timer_timeout() -> void:
 
 
 func _on_area_entered(_area: Area2D) -> void:
-	$CollisionShape2D.set_deferred('disabled', true)
-	visible = false
-	await get_tree().process_frame
+	#$CollisionShape2D.set_deferred('disabled', true)
+	#visible = false
 	queue_free()
+	await get_tree().process_frame
