@@ -5,6 +5,12 @@
 This is a space shooter game created in Godot Game Engine. 
 This release is stil a demo and is available to try [here](https://festy-ay.github.io/Space-shooter/) !.
 
+## Download
+
+Grab the latest game build from the **[Releases Page](../../releases/latest)**.
+Or play the online demo [here](https://festy-ay.github.io/Space-shooter/)
+
+The game is available for Linux and Windows for both x86_64 and ARM64 in the release page however, only the x86_64 linux version has been tested as I use a Linux PC and it's x86_64.
 
 ## Game Resources
 For image resources like the Spaceship, Meteor, Sun, Orb and the game's icon, they were google searched, screenshot from the search page and processed with AI to get the achieved result. Due to licenses and cost of the images, I had to screenshot them online and prompt Gemmini to generate a similar photo, but since I use the free version of Gemmini it couldn't generate images with transparent pixels and neither could it generate frame by frame photos and gave me a spritesheet instead. I prompted claude and it created a website that divides the spritesheet and after divididing it I then used https://www.remove.bg/ and https://www.photoroom.com/tools/background-remover to remove the background of each image before I was able to use them in the game. There are some images that gemmini couldn't generate a new one for me and I had to use the screenshoted format that way, slice it and remove the background.
