@@ -197,6 +197,7 @@ _data = {
 collision_layer = 2
 collision_mask = 9
 script = ExtResource("2_ynmvh")
+hit_value = -1
 
 [node name="AnimatedSprite2D" parent="." index="0" unique_id=1224008942]
 position = Vector2(-4, -16)

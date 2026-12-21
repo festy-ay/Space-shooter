@@ -30,6 +30,7 @@ const BLIT_CODE := "shader_type canvas_item;\nuniform sampler2D tex : filter_lin
 
 
 func _ready() -> void:
+	Global.reset.connect(new_seed)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE      # don't swallow clicks and taps meant for the game
 	_mat = material as ShaderMaterial
 	if _mat == null:
@@ -39,6 +40,15 @@ func _ready() -> void:
 	_shrink = web_render_shrink if OS.has_feature("web") else render_shrink
 	if random_seed:
 		_mat.set_shader_parameter("seed", randi() % 1000000)
+	_build_main_layer()
+	_build_nebula_layer()
+	resized.connect(_update_size)
+	_update_size()
+	update_background(0.0, _scroll)
+
+
+func new_seed() -> void:
+	_mat.set_shader_parameter("seed", randi() % 1000000)
 	_build_main_layer()
 	_build_nebula_layer()
 	resized.connect(_update_size)
@@ -111,3 +121,8 @@ func _process(delta: float) -> void:
 	_time += delta
 	_scroll.y += scroll_speed * (accel_boost if accelerating else idle_boost) * delta
 	update_background(_time, _scroll)
+
+	if Input.is_action_pressed("accelerate") or Input.is_action_pressed('ui_up'): accelerating = true
+	else: accelerating = false
+
+	Global.time_spent += delta

@@ -53,14 +53,12 @@ autoplay = "default"
 frame_progress = 0.74131674
 
 [node name="LaserCooldownTimer" type="Timer" parent="." unique_id=626694628]
-process_mode = 4
-wait_time = 0.6
-autostart = true
-ignore_time_scale = true
 
 [node name="LaserStartPositions" type="Node2D" parent="." unique_id=1053834903]
 
 [node name="Marker2D" type="Marker2D" parent="LaserStartPositions" unique_id=893192807]
 position = Vector2(-1, -226)
+
+[node name="Damage" type="AudioStreamPlayer2D" parent="." unique_id=1634731659]
 
 [connection signal="timeout" from="LaserCooldownTimer" to="." method="_on_laser_cooldown_timer_timeout"]

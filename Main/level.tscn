@@ -6,10 +6,18 @@
 [node name="Level" type="Node2D" unique_id=1733357936]
 script = ExtResource("1_vonw3")
 
-[node name="Meteors" type="Node2D" parent="." unique_id=645317502]
+[node name="FallingObjects" type="Node2D" parent="." unique_id=1803698233]
 process_mode = 4
 
-[node name="MeteorSpawnTimer" type="Timer" parent="Meteors" unique_id=1286633574]
+[node name="Orb" type="Node2D" parent="FallingObjects" unique_id=442625148]
+
+[node name="OrbSpawnTimer" type="Timer" parent="FallingObjects/Orb" unique_id=1602955618]
+wait_time = 30.0
+autostart = true
+
+[node name="Meteors" type="Node2D" parent="FallingObjects" unique_id=645317502]
+
+[node name="MeteorSpawnTimer" type="Timer" parent="FallingObjects/Meteors" unique_id=1286633574]
 wait_time = 1.1
 autostart = true
 
@@ -17,5 +25,6 @@ autostart = true
 
 [node name="Player" parent="." unique_id=1156402483 instance=ExtResource("1_u52ul")]
 
-[connection signal="timeout" from="Meteors/MeteorSpawnTimer" to="." method="_on_meteor_spawn_timer_timeout"]
+[connection signal="timeout" from="FallingObjects/Orb/OrbSpawnTimer" to="." method="_on_orb_spawn_timer_timeout"]
+[connection signal="timeout" from="FallingObjects/Meteors/MeteorSpawnTimer" to="." method="_on_meteor_spawn_timer_timeout"]
 [connection signal="laser" from="Player" to="." method="_on_player_laser"]

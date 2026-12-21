@@ -10,6 +10,7 @@ shader_parameter/unit = 768.0
 shader_parameter/game_time = 0.0
 shader_parameter/seed = 12345
 shader_parameter/scroll = Vector2(0, 0)
+shader_parameter/pixel_scale = 1.0
 shader_parameter/toon = 0.4
 shader_parameter/nebula_amount = 1.0
 shader_parameter/star_density = 1.0

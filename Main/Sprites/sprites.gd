@@ -3,22 +3,21 @@ class_name Sprites
 
 
 @export var speed: int
+@export var hit_value: int
 
 
 func _ready() -> void:
-	if Global.damage_sound != null:
-		$Damage.stream = Global.damage_sound
+	Global.reset.connect(queue_free)
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
-func _process(delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	position.y += speed * delta
+	if global_position.y > get_viewport_rect().size.y + 100:
+		queue_free()
 
 
-func _on_body_entered(_body: Node2D) -> void:
-	$CollisionShape2D.set_deferred('disabled', true)
-	visible = false
-	await get_tree().process_frame
-	$Damage.play()
-	await $Damage.finished
+func _on_body_entered(body: Node2D) -> void:
+	if 'hit' in body:
+		body.hit(hit_value)
 	queue_free()

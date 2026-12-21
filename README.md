@@ -17,10 +17,7 @@ They include all sound files found in: https://github.com/clear-code-projects/5g
 
 The font used in the game is open source (see [DejaVuFont License](/Main/Font/LICENSE))
 
-The background used in the game is written in GDshader (see [here](Main/Shader/space_bg.gdshader)). It is AI generated using Claude AI and modified to fit the game.
-
-For more info on the shader, [see my chat with Claude](https://claude.ai/share/d2a5e625-3a61-4e1f-a789-8899c3d718e4) or browse online for more resources.
-And plese do not that I have limited knowledge on bias and content sharing online so a comment telling me about anything I shared or said that isn't meant to be so would help 🙏
+The background used in the game is written in GDshader (see [here](Main/Shader/space_bg.gdshader)). It is AI generated using Claude AI and modified to fit the game. This same shader was initially written in GLSL by AI but is now translated to GDshader language for use in GOdot game engine.
 
 
 ## Game Controls
@@ -34,10 +31,24 @@ And accelerating only increases the scroll speed of the background and doesn't a
 
 To exit the game you either close the window (for the desktop versions) or you close the browser tab (for the online version), or you press the escape key (works on both versions).
 
-To pause the game, you can either click/press the Return (or Enter) key, or you press the pause button at the bottom right of the screen. However to unpause the game you either click/press anywhere on the screen (it does not neccesarily need to be the pause button) or you press the space bar on your keyboard.
+To pause and unpause the game, you can either click/press the Return (or Enter) key, or you press the pause button at the bottom right of the screen or you use the middle click button of your mouse.
 
-Touch movement inputs in pygame are recieved as continous clicks and pointer movement (cursor position and left click). Consequentially, the spaceship can move left and right while continously shooting and you can press the pause button to pause the game and touch anywhere on the screen to unpause it. However, you cannot accelerate since touch inputs are recieved in pygame as left clicks and not right clicks.
+Touch movement inputs in Godot are recieved as continous clicks and pointer movement (cursor position and left click). Consequentially, the spaceship can move left and right while continously shooting and you can press the pause button to pause the game and unpause it. However, you cannot accelerate since touch inputs are recieved in Godot as left clicks and not right clicks.
 
+
+
+## Features and Rules
+-The game only counts high scores across replays of the same gaming session and not across different gaming sessions.
+
+-There is a healing orb that nearly resembles a blue star from the background shader but is animated. It adds one health to the player and the player can only have maximum of 5 health.
+
+-There is also difficulties attached to the game starting from 1 and max of 9, along side player level that is determined by how many meteors have been destroyed since the beginning of the gaming session. As the player level increases, the laser cooldown time reduces and the laser speed increases but is mostly noticable at level 5 and above. So if you start the game from difficulty level 1 and don't score points to upgrade the player level, it becomes very hard once you reach difficulty level 4 or 5 as the difficulty level increases every minute regardless of the player's level!.
+
+-The previous game feature where you can shoot multiple laser when you reach certain levels in the game hasn't been implemeted yet.
+
+
+## Errors
+Moving from pygame to GOdot has been a lot of work for me as you have to learn a lot of new and interesting concepts and how to use them, for this game in particulay the error that persists is the laser shot. It frequently shoots twice in a click when gaming and I've shecked the code for what might be the cause and haven't found anything yet.
 
 ## Credits
 I am a learner in Godot Game engine. I am really happy to have the chance to build a game like this and am satisfied with the result.
