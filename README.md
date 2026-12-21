@@ -3,7 +3,7 @@
 ![Game](Screenshots/game_f.png)
 
 This is a space shooter game created in Godot Game Engine. 
-This release is stil a demo and is available to try [here](https://festy-ay.github.io/Space-shooter/) !.
+The demo is available to try [here](https://festy-ay.github.io/Space-shooter/) !.
 
 ## Download
 
