@@ -1,0 +1,249 @@
+[gd_scene format=3 uid="uid://d270124ja0a55"]
+
+[ext_resource type="Texture2D" uid="uid://cj78qncqx31fr" path="res://Images/heart.png" id="1_ifr2f"]
+[ext_resource type="LabelSettings" uid="uid://c7r871p8gg5j4" path="res://Globals/game_text.tres" id="2_vserf"]
+[ext_resource type="LabelSettings" uid="uid://dutegi87d234q" path="res://Globals/game_text_2.tres" id="3_s1c16"]
+[ext_resource type="Texture2D" uid="uid://b7r4gtsihxf6v" path="res://Images/pause.png" id="4_l2n68"]
+[ext_resource type="Script" uid="uid://cskjbh3vs1o84" path="res://Globals/UI/pause.gd" id="5_l2n68"]
+[ext_resource type="FontFile" uid="uid://bt1h6268yj4o3" path="res://Font/DejaVuSans.ttf" id="5_s1c16"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_l2n68"]
+font = ExtResource("5_s1c16")
+font_size = 70
+font_color = Color(1, 1, 0, 1)
+outline_size = 60
+outline_color = Color(0, 0.1882353, 0.1882353, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_moh7h"]
+font = ExtResource("5_s1c16")
+font_size = 70
+font_color = Color(1, 1, 0, 1)
+
+[node name="UI" type="Control" unique_id=1621771424]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PlayerLife" type="HBoxContainer" parent="." unique_id=2025390898]
+layout_mode = 0
+offset_left = 12.0
+offset_top = 10.0
+offset_right = 592.0
+offset_bottom = 110.0
+scale = Vector2(0.15, 0.15)
+size_flags_horizontal = 0
+theme_override_constants/separation = 20
+
+[node name="TextureRect1" type="TextureRect" parent="PlayerLife" unique_id=134237473]
+layout_mode = 2
+texture = ExtResource("1_ifr2f")
+
+[node name="TextureRect2" type="TextureRect" parent="PlayerLife" unique_id=31783928]
+layout_mode = 2
+texture = ExtResource("1_ifr2f")
+
+[node name="TextureRect3" type="TextureRect" parent="PlayerLife" unique_id=790783408]
+layout_mode = 2
+texture = ExtResource("1_ifr2f")
+
+[node name="TextureRect4" type="TextureRect" parent="PlayerLife" unique_id=1728773194]
+layout_mode = 2
+texture = ExtResource("1_ifr2f")
+
+[node name="TextureRect5" type="TextureRect" parent="PlayerLife" unique_id=1405041261]
+layout_mode = 2
+texture = ExtResource("1_ifr2f")
+
+[node name="Label" type="Label" parent="." unique_id=879908707]
+layout_mode = 1
+offset_left = 12.0
+offset_top = 30.0
+offset_right = 13.0
+offset_bottom = 53.0
+label_settings = ExtResource("2_vserf")
+
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=78234275]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -40.0
+offset_bottom = 77.0
+grow_horizontal = 0
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 20
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer" unique_id=1206800451]
+layout_mode = 2
+
+[node name="Score" type="Label" parent="MarginContainer/VBoxContainer" unique_id=126773507]
+layout_mode = 2
+text = "Score: 0"
+label_settings = ExtResource("2_vserf")
+
+[node name="NextLevel" type="Label" parent="MarginContainer/VBoxContainer" unique_id=2027770527]
+layout_mode = 2
+text = "Next Level: 20meteors"
+label_settings = ExtResource("2_vserf")
+
+[node name="HighScore" type="Label" parent="MarginContainer/VBoxContainer" unique_id=319694423]
+layout_mode = 2
+text = "High Score: 0"
+label_settings = ExtResource("2_vserf")
+
+[node name="MarginContainer2" type="MarginContainer" parent="." unique_id=542442659]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -20.0
+offset_top = -40.0
+offset_right = 20.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/margin_bottom = 20
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer2" unique_id=1950180689]
+layout_mode = 2
+
+[node name="Level" type="Label" parent="MarginContainer2/VBoxContainer" unique_id=1760858907]
+layout_mode = 2
+text = "Player Level: 0"
+label_settings = ExtResource("3_s1c16")
+
+[node name="Difficulty" type="Label" parent="MarginContainer2/VBoxContainer" unique_id=2136172667]
+layout_mode = 2
+text = "Difficulty Level: 1"
+label_settings = ExtResource("3_s1c16")
+
+[node name="Button" type="Button" parent="." unique_id=486874463]
+process_mode = 3
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -94.0
+offset_top = -94.0
+offset_right = 467.0
+offset_bottom = 467.0
+grow_horizontal = 0
+grow_vertical = 0
+scale = Vector2(0.15, 0.15)
+icon = ExtResource("4_l2n68")
+flat = true
+script = ExtResource("5_l2n68")
+
+[node name="Pause" type="VBoxContainer" parent="." unique_id=1564488166]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Paused2" type="Label" parent="Pause" unique_id=1276845189]
+layout_mode = 2
+text = "Game Paused"
+label_settings = ExtResource("2_vserf")
+horizontal_alignment = 1
+
+[node name="Paused" type="Label" parent="Pause" unique_id=709518]
+layout_mode = 2
+text = "Controls:
+- Move the mouse pointer or use 'A'-'D' keys or left & right arrow keys to move the spaceship sideways
+- Press W, Up Arrow, Left Ctrl or Right Click to accelerate
+- Press Space or Left click to shoot
+- Press Esc to exit the game
+- Press 'ENTER' to pause and unpause the game
+*** NOTE: After using keys to move the spaceship, to use the mouse pointer, you have to 
+move the pointer to where the spaceship is horizontally!!!
+          Clicking also refers to touch (i.e: your position on the screen also counts as mouse position and click)
+          Clicking/touching anywhere when the game is paused unpause it!***
+
+Rules:
+-The difficulty increases every minute and the max difficulty is 9
+-The max health of the player is 5 and is displayed with the heart icons below the screen
+-Shoot meteors and destroy them to score points
+-There are health orbs that resembles a blue shining star, they add 1 health to the player,
+    they fall slower than meteors when they appear but they are visually hard to recognise
+    and can be mistaken for a blue star (part of the shader used as background for the game)
+    the main difference is that the healing orb is animated while the shader's blue star isn't
+-When the player level increases, the laser speed also increases
+-The player level increases by destroying meteors and the requred number of meteors to be
+    destroyed to enter the next level is indicated at the top left section of the screen under 'Next Level'
+- The max player level is 10
+
+Note that if you do not start scoring points from difficulty level 1, the laser speed and cooldown would remain
+    slower that it should and the game becomes harder as the difficulty level increses every minute irrespective
+    of the player's own level."
+label_settings = ExtResource("2_vserf")
+
+[node name="MarginContainer3" type="MarginContainer" parent="." unique_id=1800685269]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -40.0
+offset_right = 40.0
+grow_vertical = 0
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_bottom = 30
+
+[node name="FPS" type="Label" parent="MarginContainer3" unique_id=1193080582]
+layout_mode = 2
+size_flags_horizontal = 0
+label_settings = ExtResource("2_vserf")
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=259631078]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 1)
+
+[node name="CenterBox" type="CenterContainer" parent="." unique_id=1189844535]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -517.0
+offset_top = -126.0
+offset_right = 517.0
+offset_bottom = 126.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="GameOver" type="Label" parent="CenterBox" unique_id=1173981697]
+visible = false
+layout_mode = 2
+text = "     GAME OVER!!!
+Press space or click to restart
+    or esc to exit!"
+label_settings = SubResource("LabelSettings_l2n68")
+
+[node name="Loading" type="Label" parent="CenterBox" unique_id=862010100]
+visible = false
+layout_mode = 2
+text = "Loading..."
+label_settings = SubResource("LabelSettings_moh7h")
+
+[connection signal="pressed" from="Button" to="Button" method="_on_pressed"]

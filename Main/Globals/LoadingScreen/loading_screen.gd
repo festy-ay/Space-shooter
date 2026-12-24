@@ -3,6 +3,7 @@ extends CanvasLayer
 ## GDScript version of url_get() / get_assets() / log() / imports() from the pygame game.
 
 signal start_pressed                       # emitted when the player clicks / presses space after loading
+signal  game_sound
 
 @onready var progress_bar: ProgressBar = $ColorRect/VBoxContainer/ProgressBar
 @onready var status_label: Label = $ColorRect/VBoxContainer/Status
@@ -181,6 +182,8 @@ func imports() -> void:
 	Global.explosion_sound = await url_get(base_url + "audio/explosion.wav")
 	Global.damage_sound = await url_get(base_url + "audio/damage.ogg")
 	Global.game_music = await url_get(base_url + "audio/game_music.wav", true)   # true = loop
+
+	if Global.game_music != null: game_sound.emit()
 
 	if Global.laser_texture == null:                             # same fallback as the pygame version: a plain pink bar
 		var image := Image.create_empty(8, 50, false, Image.FORMAT_RGBA8)

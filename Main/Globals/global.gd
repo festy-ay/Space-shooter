@@ -25,8 +25,8 @@ var player_health := 5:
 			$UI/CenterBox/GameOver.visible = true
 			pausable = false
 
-		for i in range(5): get_node('UI/HBoxContainer/TextureRect%s' % (i + 1)).visible = false
-		for i in range(value): get_node('UI/HBoxContainer/TextureRect%s' % (i + 1)).visible = true
+		for child in $UI/PlayerLife.get_children(): child.visible = false
+		for i in range(value): get_node('UI/PlayerLife/TextureRect%s' % (i + 1)).visible = true
 		player_health = value
 
 var time_spent := 0.0:
@@ -87,15 +87,10 @@ func set_event() -> void:
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	Input.set_default_cursor_shape(Input.CURSOR_CROSS)
+	$LoadingScreen.game_sound.connect(game_sound)
 	await $LoadingScreen.start_pressed
-	if game_music != null:
-		$AudioStreamPlayer.stream = game_music
-		$AudioStreamPlayer.volume_db = linear_to_db(0.3)
-		$AudioStreamPlayer.play()
-
 	$Intro.set_deferred('process_mode', PROCESS_MODE_INHERIT)
-	$ShaderBackground.set_deferred('process_mode', PROCESS_MODE_PAUSABLE)
+	$ShaderBackground.set_deferred('process_mode', PROCESS_MODE_INHERIT)
 	await get_tree().process_frame
 	await $Intro.done
 	$UI.visible = true
@@ -104,7 +99,13 @@ func _ready() -> void:
 	time_spent = 0.0
 
 
-func _process(_delta: float) -> void:
+func game_sound():
+		$AudioStreamPlayer.stream = game_music
+		$AudioStreamPlayer.volume_db = linear_to_db(0.3)
+		$AudioStreamPlayer.play()
+
+
+func _physics_process(_delta: float) -> void:
 		$UI/MarginContainer3/FPS.text = '%sfps' % str(round(Engine.get_frames_per_second()))
 		if $UI/CenterBox/GameOver.visible == true:
 			if Input.is_action_just_pressed("attack"):
@@ -137,23 +138,3 @@ func reset_game() -> void:
 	laser_cooldown = 0.6
 	meteor_event = 1.1
 	orb_event = 30
-
-
-func _input(event: InputEvent) -> void:
-	if event.is_action_pressed('pause'): pause()
-	if event.is_action_pressed('ui_cancel'):
-		$UI/ColorRect.visible = true
-		await get_tree().process_frame
-		get_tree().quit()
-
-
-func _on_button_pressed() -> void:
-	pause()
-
-
-func pause() -> void:
-	if pausable == true:
-		# To pause the game
-		get_tree().paused = not get_tree().paused
-		$UI/Pause.visible = not $UI/Pause.visible
-		await get_tree().process_frame

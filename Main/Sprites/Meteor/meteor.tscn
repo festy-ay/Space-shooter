@@ -1,16 +1,16 @@
 [gd_scene format=3 uid="uid://dl4fbt0yr5naq"]
 
-[ext_resource type="Texture2D" uid="uid://bj6cx6vw88qke" path="res://Images/Meteor/01.png" id="1_lkbtl"]
 [ext_resource type="PackedScene" uid="uid://5ey383lhrjh7" path="res://Sprites/sprites.tscn" id="1_xa25r"]
-[ext_resource type="Texture2D" uid="uid://br4pbqkli0hsu" path="res://Images/Meteor/02.png" id="2_xa25r"]
 [ext_resource type="Script" uid="uid://bbae5od6t50i3" path="res://Sprites/Meteor/meteor.gd" id="2_ynmvh"]
-[ext_resource type="Texture2D" uid="uid://62f6cmh44rd7" path="res://Images/Meteor/03.png" id="3_ynmvh"]
-[ext_resource type="Texture2D" uid="uid://bo4phlbsmy5f6" path="res://Images/Meteor/04.png" id="4_1c8v8"]
-[ext_resource type="Texture2D" uid="uid://buajbuvphnxxg" path="res://Images/Meteor/05.png" id="5_onaln"]
-[ext_resource type="Texture2D" uid="uid://cealk8wajcucq" path="res://Images/Meteor/06.png" id="6_t4jm3"]
-[ext_resource type="Texture2D" uid="uid://ccra5uwjm73kl" path="res://Images/Meteor/07.png" id="7_qm6bq"]
-[ext_resource type="Texture2D" uid="uid://f48ijwkqkvy3" path="res://Images/Meteor/08.png" id="8_uklr6"]
+[ext_resource type="Texture2D" uid="uid://54wusrgndru" path="res://Images/Meteor/01-Photoroom.png" id="3_ynmvh"]
+[ext_resource type="Texture2D" uid="uid://dqtqon6tls7yv" path="res://Images/Meteor/02-Photoroom.png" id="4_1c8v8"]
+[ext_resource type="Texture2D" uid="uid://bvg7v1f8811sw" path="res://Images/Meteor/03-Photoroom.png" id="5_onaln"]
+[ext_resource type="Texture2D" uid="uid://73vehwh8tfb2" path="res://Images/Meteor/04-Photoroom.png" id="6_t4jm3"]
+[ext_resource type="Texture2D" uid="uid://bdqaxa5buv7eh" path="res://Images/Meteor/05-Photoroom.png" id="7_qm6bq"]
+[ext_resource type="Texture2D" uid="uid://b1lwa3ou5awct" path="res://Images/Meteor/06-Photoroom.png" id="8_uklr6"]
 [ext_resource type="Texture2D" uid="uid://qes80chh5eiq" path="res://Images/Sun/01.png" id="9_b6r6g"]
+[ext_resource type="Texture2D" uid="uid://dbnt4vm3x7iqh" path="res://Images/Meteor/07-Photoroom.png" id="9_rcale"]
+[ext_resource type="Texture2D" uid="uid://dfba0y42iftyo" path="res://Images/Meteor/08-Photoroom.png" id="10_6rtlw"]
 [ext_resource type="Texture2D" uid="uid://dcvical5r025e" path="res://Images/Sun/02.png" id="10_rcale"]
 [ext_resource type="Texture2D" uid="uid://17egkjfkpt8n" path="res://Images/Sun/03.png" id="11_6rtlw"]
 [ext_resource type="Texture2D" uid="uid://n1iltw63lnj8" path="res://Images/Sun/04.png" id="12_6a1t6"]
@@ -22,12 +22,6 @@
 [sub_resource type="SpriteFrames" id="SpriteFrames_ugjjw"]
 animations = [{
 "frames": [{
-"duration": 1.0,
-"texture": ExtResource("1_lkbtl")
-}, {
-"duration": 1.0,
-"texture": ExtResource("2_xa25r")
-}, {
 "duration": 1.0,
 "texture": ExtResource("3_ynmvh")
 }, {
@@ -45,6 +39,12 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": ExtResource("8_uklr6")
+}, {
+"duration": 1.0,
+"texture": ExtResource("9_rcale")
+}, {
+"duration": 1.0,
+"texture": ExtResource("10_6rtlw")
 }],
 "loop": 1,
 "name": &"default",
@@ -134,6 +134,18 @@ tracks/3/keys = {
 "update": 0,
 "values": [Color(1, 1, 1, 1)]
 }
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("AnimatedSprite2D:position")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(-2.5, -98)]
+}
 
 [sub_resource type="Animation" id="Animation_1c8v8"]
 resource_name = "explode"
@@ -186,6 +198,18 @@ tracks/3/keys = {
 "update": 0,
 "values": [Color(1, 1, 1, 1), Color(1, 1, 1, 0)]
 }
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("AnimatedSprite2D:position")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(0, 0)]
+}
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_onaln"]
 _data = {
@@ -200,7 +224,7 @@ script = ExtResource("2_ynmvh")
 hit_value = -1
 
 [node name="AnimatedSprite2D" parent="." index="0" unique_id=1224008942]
-position = Vector2(-4, -16)
+position = Vector2(-2.5, -98)
 sprite_frames = SubResource("SpriteFrames_ugjjw")
 autoplay = "default"
 

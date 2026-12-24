@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://br4pbqkli0hsu"
-path="res://.godot/imported/02.png-04a1800eada0808be282483cd314ec36.ctex"
+uid="uid://bvg7v1f8811sw"
+path="res://.godot/imported/03-Photoroom.png-12386b7c297d55f38089f2aa73e970c7.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Images/Meteor/02.png"
-dest_files=["res://.godot/imported/02.png-04a1800eada0808be282483cd314ec36.ctex"]
+source_file="res://Images/Meteor/03-Photoroom.png"
+dest_files=["res://.godot/imported/03-Photoroom.png-12386b7c297d55f38089f2aa73e970c7.ctex"]
 
 [params]
 

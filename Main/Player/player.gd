@@ -5,13 +5,14 @@ signal laser(pos: Vector2)
 var mouse: bool = true
 var can_laser: bool = false
 const SPEED := 300.0
+var last_laser_time := 0.0
 
 
 func _ready() -> void:
 	get_viewport().size_changed.connect(_on_viewport_resized)
 	_on_viewport_resized()
 	await Global.done
-	$LaserCooldownTimer.start(Global.laser_cooldown)
+	#$LaserCooldownTimer.start(Global.laser_cooldown)
 	if Global.damage_sound != null:
 		$Damage.stream = Global.damage_sound
 
@@ -20,7 +21,7 @@ func _on_viewport_resized() -> void:
 	global_position.y = vh - 30
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	# input
 	var direction := Input.get_axis("ui_left", "ui_right")
 	var mouse_pos: Vector2 = get_global_mouse_position()
@@ -39,14 +40,14 @@ func _process(_delta: float) -> void:
 		can_laser = false
 		laser.emit($LaserStartPositions/Marker2D.global_position)
 		await get_tree().process_frame
-		#print('laser ', can_laser)
 
 	global_position.x = max(0, min(global_position.x, get_viewport_rect().size.x))
-
-
-func _on_laser_cooldown_timer_timeout() -> void:
-	can_laser = true
-	$LaserCooldownTimer.start(Global.laser_cooldown)
+	
+	if Global.time_spent > 0 and not can_laser:
+		last_laser_time += delta
+		if last_laser_time >= Global.laser_cooldown:
+			can_laser = true
+			last_laser_time = 0.0
 
 
 func hit(value):
