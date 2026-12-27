@@ -38,7 +38,17 @@ func _process(delta: float) -> void:
 	# laser shooting input
 	if can_laser and Input.is_action_pressed("attack"):
 		can_laser = false
-		laser.emit($LaserStartPositions/Marker2D.global_position)
+		if Global.current_level <= 3:
+			laser.emit($LaserStartPositions/Marker2D.global_position)
+		elif Global.current_level <= 6:
+			laser.emit($LaserStartPositions/Marker2D2.global_position)
+			laser.emit($LaserStartPositions/Marker2D3.global_position)
+		else:
+			laser.emit($LaserStartPositions/Marker2D2.global_position)
+			laser.emit($LaserStartPositions/Marker2D3.global_position)
+			laser.emit($LaserStartPositions/Marker2D4.global_position)
+			laser.emit($LaserStartPositions/Marker2D5.global_position)
+
 		await get_tree().process_frame
 
 	global_position.x = max(0, min(global_position.x, get_viewport_rect().size.x))

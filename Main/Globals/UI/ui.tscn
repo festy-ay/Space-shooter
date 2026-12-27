@@ -168,9 +168,9 @@ text = "Controls:
 - Press W, Up Arrow, Left Ctrl or Right Click to accelerate
 - Press Space or Left click to shoot
 - Press Esc to exit the game
-- Press 'ENTER' to pause and unpause the game
+- Press 'ENTER' or middle mouse button to pause and unpause the game
 *** NOTE: After using keys to move the spaceship, to use the mouse pointer, you have to 
-move the pointer to where the spaceship is horizontally!!!
+		  move the pointer to where the spaceship is horizontally!!!
           Clicking also refers to touch (i.e: your position on the screen also counts as mouse position and click)
           Clicking/touching anywhere when the game is paused unpause it!***
 

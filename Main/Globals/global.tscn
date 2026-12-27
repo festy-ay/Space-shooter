@@ -13,6 +13,7 @@
 script = ExtResource("1_2n7ea")
 
 [node name="UI" parent="." unique_id=1621771424 instance=ExtResource("2_24ueu")]
+process_mode = 4
 visible = false
 mouse_default_cursor_shape = 3
 
@@ -72,9 +73,9 @@ text = "Controls:
 - Press W, Up Arrow, Left Ctrl or Right Click to accelerate
 - Press Space or Left click to shoot
 - Press Esc to exit the game
-- Press 'ENTER' to pause and unpause the game
+- Press 'ENTER' or middle mouse button to pause and unpause the game
 *** NOTE: After using keys to move the spaceship, to use the mouse pointer, you have to 
-move the pointer to where the spaceship is horizontally!!!
+		  move the pointer to where the spaceship is horizontally!!!
           Clicking also refers to touch (i.e: your position on the screen also counts as mouse position and click)
           Clicking/touching anywhere when the game is paused unpause it!***
 
@@ -120,4 +121,5 @@ process_mode = 4
 [node name="LoadingScreen" parent="." unique_id=1589357966 instance=ExtResource("9_otx6x")]
 
 [node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=983488112]
+process_mode = 3
 autoplay = true

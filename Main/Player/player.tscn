@@ -57,4 +57,16 @@ frame_progress = 0.74131674
 [node name="Marker2D" type="Marker2D" parent="LaserStartPositions" unique_id=893192807]
 position = Vector2(-1, -226)
 
+[node name="Marker2D2" type="Marker2D" parent="LaserStartPositions" unique_id=491250821]
+position = Vector2(31.666668, -75)
+
+[node name="Marker2D3" type="Marker2D" parent="LaserStartPositions" unique_id=984653972]
+position = Vector2(-33.333332, -75)
+
+[node name="Marker2D4" type="Marker2D" parent="LaserStartPositions" unique_id=1933296960]
+position = Vector2(61.666668, -46.666668)
+
+[node name="Marker2D5" type="Marker2D" parent="LaserStartPositions" unique_id=1203658186]
+position = Vector2(-58.333332, -48.333332)
+
 [node name="Damage" type="AudioStreamPlayer2D" parent="." unique_id=1634731659]

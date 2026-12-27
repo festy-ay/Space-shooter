@@ -34,23 +34,24 @@ var time_spent := 0.0:
 		var minutes = round((value / 60.0) * 100) / 100
 		$UI/Label.text = "Game time: %smins\nPress 'Enter' or click the pause icon to pause the game" % minutes
 		if int(minutes) > int(time_spent / 60.0):
-			difficulty = int(minutes)
+			difficulty = int(minutes) + 1
 		time_spent = value
 
 var current_level = 0:
 	set(value):
 		if value >= 10:
-			current_level = 'max'
-		else: current_level = value
-		$UI/MarginContainer2/VBoxContainer/Level.text = 'Player Level: %s' % current_level
+			$UI/MarginContainer2/VBoxContainer/Level.text = 'Player Level: max'
+		else:
+			$UI/MarginContainer2/VBoxContainer/Level.text = 'Player Level: %s' % current_level
+		current_level = value
 var difficulty = 1:
 	set(value):
 		if value >= 9:
-			difficulty = 'max'
+			$UI/MarginContainer2/VBoxContainer/Difficulty.text = 'Difficulty Level:max'
 		else:
 			if value > difficulty: set_event()
-			difficulty = value
-		$UI/MarginContainer2/VBoxContainer/Difficulty.text = 'Difficulty Level: %s' % difficulty
+			$UI/MarginContainer2/VBoxContainer/Difficulty.text = 'Difficulty Level: %s' % difficulty
+		difficulty = value
 
 var score := 0:
 	set(value):
@@ -91,9 +92,12 @@ func _ready() -> void:
 	await $LoadingScreen.start_pressed
 	$Intro.set_deferred('process_mode', PROCESS_MODE_INHERIT)
 	$ShaderBackground.set_deferred('process_mode', PROCESS_MODE_INHERIT)
+	$UI.set_deferred('process_mode', PROCESS_MODE_INHERIT)
 	await get_tree().process_frame
 	await $Intro.done
 	$UI.visible = true
+	$UI.set_deferred('process_mode', PROCESS_MODE_INHERIT)
+	await get_tree().process_frame
 	pausable = true
 	done.emit()
 	time_spent = 0.0
