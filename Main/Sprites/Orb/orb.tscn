@@ -66,11 +66,12 @@ collision_layer = 4
 collision_mask = 9
 speed = 300
 hit_value = 1
+player_only = true
 
 [node name="AnimatedSprite2D" parent="." index="0" unique_id=1224008942]
 sprite_frames = SubResource("SpriteFrames_ynmvh")
 autoplay = "default"
-frame_progress = 0.18648374
+frame_progress = 0.51372176
 
 [node name="CollisionShape2D" parent="." index="1" unique_id=2022285837]
 shape = SubResource("CircleShape2D_1c8v8")

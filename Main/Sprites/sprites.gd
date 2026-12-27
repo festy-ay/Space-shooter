@@ -4,7 +4,6 @@ class_name Sprites
 
 @export var speed: int
 @export var hit_value: int
-@export var player_only: bool
 
 
 func _ready() -> void:

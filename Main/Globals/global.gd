@@ -43,6 +43,7 @@ var current_level: int = 0:
 			$UI/MarginContainer2/VBoxContainer/Level.text = 'Player Level: max'
 		else:
 			$UI/MarginContainer2/VBoxContainer/Level.text = 'Player Level: %s' % current_level
+			$UI.
 		current_level = value
 var difficulty: int = 1:
 	set(value):

@@ -19,6 +19,13 @@ font = ExtResource("5_s1c16")
 font_size = 70
 font_color = Color(1, 1, 0, 1)
 
+[sub_resource type="LabelSettings" id="LabelSettings_bn5jc"]
+font = ExtResource("5_s1c16")
+font_size = 70
+font_color = Color(0.91764706, 1, 0, 1)
+shadow_size = 2
+shadow_color = Color(1, 0, 0, 1)
+
 [node name="UI" type="Control" unique_id=1621771424]
 layout_mode = 3
 anchors_preset = 15
@@ -245,5 +252,14 @@ visible = false
 layout_mode = 2
 text = "Loading..."
 label_settings = SubResource("LabelSettings_moh7h")
+
+[node name="LevelUp" type="Label" parent="CenterBox" unique_id=756132556]
+visible = false
+layout_mode = 2
+text = "Loading..."
+label_settings = SubResource("LabelSettings_bn5jc")
+
+[node name="Timer" type="Timer" parent="CenterBox/LevelUp" unique_id=986307273]
+wait_time = 0.125
 
 [connection signal="pressed" from="Button" to="Button" method="_on_pressed"]
