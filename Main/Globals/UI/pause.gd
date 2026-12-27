@@ -15,3 +15,17 @@ func _on_pressed() -> void:
 		get_tree().paused = not get_tree().paused
 		$"../Pause".visible = not $"../Pause".visible
 		await get_tree().process_frame
+
+
+func _physics_process(_delta: float) -> void:
+	if $"../CenterBox/GameOver".visible == true:
+			if Input.is_action_just_pressed("attack"):
+				$"../ColorRect".visible = true
+				$"../CenterBox/GameOver".visible = false
+				$"../CenterBox/Loading".visible = true
+				Global.reset_game()
+				await get_tree().create_timer(0.5).timeout
+				$"../CenterBox/Loading".visible = false
+				$"../ColorRect".visible = false
+				get_tree().paused = false
+				Global.pausable = true

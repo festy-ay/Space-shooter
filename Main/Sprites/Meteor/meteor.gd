@@ -10,7 +10,7 @@ func _ready() -> void:
 		$Explosion.stream = Global.explosion_sound
 
 
-func _on_area_entered(_area: Area2D) -> void:
+func hit() -> void:
 	Global.score += 1
 	$Explosion.play()
 	await explode()

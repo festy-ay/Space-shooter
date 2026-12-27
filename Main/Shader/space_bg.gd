@@ -51,7 +51,6 @@ func new_seed() -> void:
 	_mat.set_shader_parameter("seed", randi() % 1000000)
 	_build_main_layer()
 	_build_nebula_layer()
-	resized.connect(_update_size)
 	_update_size()
 	update_background(0.0, _scroll)
 
@@ -124,5 +123,3 @@ func _process(delta: float) -> void:
 
 	if Input.is_action_pressed("accelerate") or Input.is_action_pressed('ui_up'): accelerating = true
 	else: accelerating = false
-
-	Global.time_spent += delta

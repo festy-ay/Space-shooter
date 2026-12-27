@@ -37,35 +37,38 @@ var time_spent := 0.0:
 			difficulty = int(minutes) + 1
 		time_spent = value
 
-var current_level = 0:
+var current_level: int = 0:
 	set(value):
 		if value >= 10:
 			$UI/MarginContainer2/VBoxContainer/Level.text = 'Player Level: max'
 		else:
 			$UI/MarginContainer2/VBoxContainer/Level.text = 'Player Level: %s' % current_level
 		current_level = value
-var difficulty = 1:
+var difficulty: int = 1:
 	set(value):
 		if value >= 9:
-			$UI/MarginContainer2/VBoxContainer/Difficulty.text = 'Difficulty Level:max'
+			$UI/MarginContainer2/VBoxContainer/Difficulty.text = 'Difficulty Level: max'
 		else:
-			if value > difficulty: set_event()
+			if value > difficulty:
+				set_event()
+				difficulty = value
 			$UI/MarginContainer2/VBoxContainer/Difficulty.text = 'Difficulty Level: %s' % difficulty
-		difficulty = value
 
-var score := 0:
+var score: int = 0:
 	set(value):
 		$UI/MarginContainer/VBoxContainer/Score.text = 'Score: %s' % value
 		score = value
-		if score >= next_level and current_level is not String:
+		if score >= next_level and difficulty < 9:
 			current_level += 1
 			laser_speed = 600 + (current_level * 100)
 			laser_cooldown -= current_level * 0.01 if laser_cooldown > 0.1 else 0
 			next_level += 30 + (current_level * 5)
-var next_level := 20:
+var next_level = 20:
 	set(value):
-		$UI/MarginContainer/VBoxContainer/NextLevel.text = 'Next Level: %smeteors' % value
-		next_level = value
+		if difficulty < 9:
+			$UI/MarginContainer/VBoxContainer/NextLevel.text = 'Next Level: %smeteors' % value
+			next_level = value
+		else: $UI/MarginContainer/VBoxContainer/NextLevel.text = '-'
 var high_score := 0:
 	set(value):
 		if value >= high_score:
@@ -77,12 +80,14 @@ var laser_cooldown := 0.6
 var meteor_event := 1.1
 var orb_event := 30
 
+var player_pos
+
 var pausable := false
 
 
 func set_event() -> void:
 	meteor_event = (meteor_event + 0.1) * 2 / (difficulty + 1)
-	orb_event -= 5 if difficulty < 6 else -10
+	orb_event -= 5 if difficulty < 5 else -10
 	event_change.emit()
 
 
@@ -109,19 +114,9 @@ func game_sound():
 		$AudioStreamPlayer.play()
 
 
-func _physics_process(_delta: float) -> void:
+func _process(delta: float) -> void:
 		$UI/MarginContainer3/FPS.text = '%sfps' % str(round(Engine.get_frames_per_second()))
-		if $UI/CenterBox/GameOver.visible == true:
-			if Input.is_action_just_pressed("attack"):
-				$UI/ColorRect.visible = true
-				$UI/CenterBox/GameOver.visible = false
-				$UI/CenterBox/Loading.visible = true
-				reset_game()
-				await get_tree().create_timer(0.5).timeout
-				$UI/CenterBox/Loading.visible = false
-				$UI/ColorRect.visible = false
-				get_tree().paused = false
-				pausable = true
+		if pausable: time_spent += delta
 
 
 func reset_game() -> void:
@@ -142,3 +137,5 @@ func reset_game() -> void:
 	laser_cooldown = 0.6
 	meteor_event = 1.1
 	orb_event = 30
+
+	pausable = true

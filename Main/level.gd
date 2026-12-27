@@ -17,11 +17,11 @@ func _on_global_event_change() -> void:
 	$FallingObjects/Orb/OrbSpawnTimer.wait_time = Global.orb_event
 
 
-func _on_player_laser(pos: Vector2) -> void:
+func _on_player_laser(pos: Vector2, shooter: CharacterBody2D) -> void:
 	var laser = laser_scene.instantiate()
 	laser.position = pos
+	laser.shooter = shooter
 	$Lasers.add_child(laser)
-	#print('laser added', Global.time_spent)
 
 
 func _on_meteor_spawn_timer_timeout() -> void:

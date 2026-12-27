@@ -1,7 +1,8 @@
 extends CharacterBody2D
+class_name Spaceship
 
 
-signal laser(pos: Vector2)
+signal laser(pos: Vector2, shooter)
 var mouse: bool = true
 var can_laser: bool = false
 const SPEED := 300.0
@@ -11,10 +12,14 @@ var last_laser_time := 0.0
 func _ready() -> void:
 	get_viewport().size_changed.connect(_on_viewport_resized)
 	_on_viewport_resized()
-	await Global.done
-	#$LaserCooldownTimer.start(Global.laser_cooldown)
+	Global.done.connect(load_audio)
+
+
+func load_audio() -> void:
 	if Global.damage_sound != null:
 		$Damage.stream = Global.damage_sound
+		$Damage.pitch_scale = $Damage.stream.get_length() / 0.5
+
 
 func _on_viewport_resized() -> void:
 	var vh: float = get_viewport_rect().size.y
@@ -39,15 +44,15 @@ func _process(delta: float) -> void:
 	if can_laser and Input.is_action_pressed("attack"):
 		can_laser = false
 		if Global.current_level <= 3:
-			laser.emit($LaserStartPositions/Marker2D.global_position)
+			laser.emit($LaserStartPositions/Marker2D.global_position, self)
 		elif Global.current_level <= 6:
-			laser.emit($LaserStartPositions/Marker2D2.global_position)
-			laser.emit($LaserStartPositions/Marker2D3.global_position)
+			laser.emit($LaserStartPositions/Marker2D2.global_position, self)
+			laser.emit($LaserStartPositions/Marker2D3.global_position, self)
 		else:
-			laser.emit($LaserStartPositions/Marker2D2.global_position)
-			laser.emit($LaserStartPositions/Marker2D3.global_position)
-			laser.emit($LaserStartPositions/Marker2D4.global_position)
-			laser.emit($LaserStartPositions/Marker2D5.global_position)
+			laser.emit($LaserStartPositions/Marker2D2.global_position, self)
+			laser.emit($LaserStartPositions/Marker2D3.global_position, self)
+			laser.emit($LaserStartPositions/Marker2D4.global_position, self)
+			laser.emit($LaserStartPositions/Marker2D5.global_position, self)
 
 		await get_tree().process_frame
 
@@ -59,7 +64,12 @@ func _process(delta: float) -> void:
 			can_laser = true
 			last_laser_time = 0.0
 
+	Global.player_pos = global_position
+
 
 func hit(value):
 	Global.player_health += value
 	$Damage.play()
+	$AnimatedSprite2D.material.set_shader_parameter("progress", 1)
+	await get_tree().create_timer(0.5).timeout
+	$AnimatedSprite2D.material.set_shader_parameter("progress", 0)

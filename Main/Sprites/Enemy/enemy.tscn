@@ -1,0 +1,19 @@
+[gd_scene format=3 uid="uid://bp7f7piwbpxy6"]
+
+[ext_resource type="PackedScene" uid="uid://c8pfw2hu4ivnh" path="res://Player/player.tscn" id="1_m0xm6"]
+[ext_resource type="Script" uid="uid://blbu3y5pj08wi" path="res://Sprites/Enemy/enemy.gd" id="2_j8osf"]
+[ext_resource type="Shader" uid="uid://46rl618ssbhx" path="res://Player/player.gdshader" id="2_rlg7c"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_j8osf"]
+shader = ExtResource("2_rlg7c")
+shader_parameter/color = Color(0.78431374, 0.78431374, 0.78431374, 1)
+shader_parameter/progress = 0.0
+
+[node name="Enemy" unique_id=1156402483 instance=ExtResource("1_m0xm6")]
+script = ExtResource("2_j8osf")
+
+[node name="AnimatedSprite2D" parent="." index="1" unique_id=257847242]
+modulate = Color(1, 0.40784314, 1, 1)
+material = SubResource("ShaderMaterial_j8osf")
+frame = 1
+frame_progress = 0.6338962
