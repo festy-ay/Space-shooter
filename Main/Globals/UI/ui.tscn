@@ -2,10 +2,18 @@
 
 [ext_resource type="Texture2D" uid="uid://cj78qncqx31fr" path="res://Images/heart.png" id="1_ifr2f"]
 [ext_resource type="LabelSettings" uid="uid://c7r871p8gg5j4" path="res://Globals/game_text.tres" id="2_vserf"]
-[ext_resource type="LabelSettings" uid="uid://dutegi87d234q" path="res://Globals/game_text_2.tres" id="3_s1c16"]
 [ext_resource type="Texture2D" uid="uid://b7r4gtsihxf6v" path="res://Images/pause.png" id="4_l2n68"]
 [ext_resource type="Script" uid="uid://cskjbh3vs1o84" path="res://Globals/UI/pause.gd" id="5_l2n68"]
 [ext_resource type="FontFile" uid="uid://bt1h6268yj4o3" path="res://Font/DejaVuSans.ttf" id="5_s1c16"]
+[ext_resource type="PackedScene" uid="uid://bkjbhxm4f6d5n" path="res://Globals/UI/loading_scene.tscn" id="6_l2n68"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_8rlm4"]
+bg_color = Color(0.3137255, 0.3137255, 0.3137255, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+corner_detail = 10
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_df3pf"]
 bg_color = Color(0.3137255, 0.3137255, 0.3137255, 1)
@@ -23,6 +31,13 @@ expand_margin_top = 15.0
 expand_margin_right = 15.0
 expand_margin_bottom = 15.0
 shadow_size = 25
+
+[sub_resource type="LabelSettings" id="LabelSettings_2ga45"]
+font = ExtResource("5_s1c16")
+font_size = 20
+font_color = Color(0.91764706, 1, 0, 1)
+shadow_size = 2
+shadow_color = Color(1, 0, 0, 1)
 
 [sub_resource type="LabelSettings" id="LabelSettings_l2n68"]
 font = ExtResource("5_s1c16")
@@ -50,6 +65,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_default_cursor_shape = 3
 
 [node name="PlayerLife" type="HBoxContainer" parent="." unique_id=2025390898]
 layout_mode = 0
@@ -132,18 +148,22 @@ grow_horizontal = 2
 grow_vertical = 0
 theme_override_constants/margin_bottom = 20
 
-[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer2" unique_id=1950180689]
+[node name="PanelContainer" type="PanelContainer" parent="MarginContainer2" unique_id=1306535704]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_8rlm4")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer2/PanelContainer" unique_id=1950180689]
 layout_mode = 2
 
-[node name="Level" type="Label" parent="MarginContainer2/VBoxContainer" unique_id=1760858907]
+[node name="Level" type="Label" parent="MarginContainer2/PanelContainer/VBoxContainer" unique_id=1760858907]
 layout_mode = 2
 text = "Player Level: 0"
-label_settings = ExtResource("3_s1c16")
+label_settings = ExtResource("2_vserf")
 
-[node name="Difficulty" type="Label" parent="MarginContainer2/VBoxContainer" unique_id=2136172667]
+[node name="Difficulty" type="Label" parent="MarginContainer2/PanelContainer/VBoxContainer" unique_id=2136172667]
 layout_mode = 2
 text = "Difficulty Level: 1"
-label_settings = ExtResource("3_s1c16")
+label_settings = ExtResource("2_vserf")
 
 [node name="Button" type="Button" parent="." unique_id=486874463]
 process_mode = 3
@@ -234,17 +254,7 @@ theme_override_constants/margin_bottom = 30
 [node name="FPS" type="Label" parent="MarginContainer3" unique_id=1193080582]
 layout_mode = 2
 size_flags_horizontal = 0
-label_settings = ExtResource("2_vserf")
-
-[node name="ColorRect" type="ColorRect" parent="." unique_id=259631078]
-visible = false
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-color = Color(0, 0, 0, 1)
+label_settings = SubResource("LabelSettings_2ga45")
 
 [node name="CenterBox" type="CenterContainer" parent="." unique_id=1189844535]
 layout_mode = 1
@@ -277,7 +287,7 @@ label_settings = SubResource("LabelSettings_moh7h")
 [node name="LevelUp" type="Label" parent="CenterBox" unique_id=756132556]
 visible = false
 layout_mode = 2
-text = "Loading..."
+text = "Level Up!!!"
 label_settings = SubResource("LabelSettings_bn5jc")
 
 [node name="Timer" type="Timer" parent="CenterBox/LevelUp" unique_id=986307273]
@@ -285,5 +295,10 @@ wait_time = 0.125
 
 [node name="Duration" type="Timer" parent="CenterBox/LevelUp" unique_id=2104304619]
 wait_time = 2.0
+one_shot = true
+
+[node name="LoadingScene" parent="." unique_id=125609718 instance=ExtResource("6_l2n68")]
+visible = false
+layout_mode = 1
 
 [connection signal="pressed" from="Button" to="Button" method="_on_pressed"]

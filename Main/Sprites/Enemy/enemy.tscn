@@ -9,6 +9,7 @@
 [ext_resource type="Texture2D" uid="uid://2rx3fb1ybrot" path="res://Images/Spaceship/4.png" id="7_ujorb"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_j8osf"]
+resource_local_to_scene = true
 shader = ExtResource("3_atn2s")
 shader_parameter/color = Color(0.9019608, 0.9019608, 0.9019608, 1)
 shader_parameter/progress = 0.0
@@ -43,7 +44,7 @@ self_modulate = Color(1, 0.40784314, 1, 1)
 material = SubResource("ShaderMaterial_j8osf")
 sprite_frames = SubResource("SpriteFrames_guhao")
 animation = &"default"
-frame_progress = 0.0074347225
+frame_progress = 0.0
 
 [node name="ProgressBar" type="ProgressBar" parent="AnimatedSprite2D" index="0" unique_id=366097839]
 self_modulate = Color(1, 0.16862746, 0.105882354, 1)

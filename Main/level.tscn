@@ -21,6 +21,8 @@ autostart = true
 wait_time = 1.1
 autostart = true
 
+[node name="Enemies" type="Node2D" parent="FallingObjects" unique_id=174738860]
+
 [node name="Lasers" type="Node2D" parent="." unique_id=208905247]
 
 [node name="Player" parent="." unique_id=1156402483 instance=ExtResource("1_u52ul")]

@@ -4,7 +4,8 @@ extends Button
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed('pause'): _on_pressed()
 	if event.is_action_pressed('ui_cancel'):
-		$"../ColorRect".visible = true
+		$"../../ShaderBackground/ColorRect".material = null
+		$"..".hide()
 		await get_tree().process_frame
 		get_tree().quit()
 
@@ -25,20 +26,26 @@ func _ready() -> void:
 	pause.add_theme_stylebox_override("panel", _panel_stylebox)
 
 @onready var loading: ColorRect = $"../LoadingScene"
-@onready var color_rect: ColorRect = $"../ColorRect"
 @onready var game_over: Label = $"../CenterBox/GameOver"
-
+signal restart
+var restarting := false
 func reload() -> void:
-	if Input.is_action_just_pressed("attack"):
-		color_rect.visible = true
-		game_over.visible = false
-		loading.visible = true
-		Global.reset_game()
-		await get_tree().create_timer(0.5).timeout
-		loading.visible = false
-		color_rect.visible = false
-		get_tree().paused = false
-		Global.pausable = true
+	restarting = true
+	await restart
+	game_over.visible = false
+	loading.show()
+	Global.reset_game()
+	await get_tree().create_timer(1).timeout
+	loading.hide()
+	restart.emit()
+	get_tree().paused = false
+	Global.pausable = true
+	restarting = false
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("attack") and restarting:
+		restart.emit()
 
 
 var red = 1

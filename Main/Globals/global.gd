@@ -5,7 +5,7 @@ signal done
 signal event_change
 signal reset
 signal game_lost
-signal add_enemy(health, level)
+signal add_enemy(health: int, level: int)
 
 
 # Downloaded assets at runtime
@@ -56,21 +56,26 @@ var difficulty: int = 1:
 	set(value):
 		if value >= 9:
 			difficulty_disp.text = 'Difficulty Level: max'
-			levels_won += 1
-			if levels_won >= 8:
-				for i in range(8): add_enemy.emit(5, levels_won)
-			elif levels_won >= 5:
-				for i in range(5): add_enemy.emit(5, levels_won)
-			elif levels_won >= 3:
-				for i in range(3): add_enemy.emit(5, levels_won)
-			elif levels_won > 0:
-				for i in range(2): add_enemy.emit(5, levels_won)
+			#levels_won += 1
+			#if levels_won >= 8:
+				#for i in range(8): add_enemy.emit(5, levels_won)
+			#elif levels_won >= 5:
+				#for i in range(5): add_enemy.emit(5, levels_won)
+			#elif levels_won >= 3:
+				#for i in range(3): add_enemy.emit(5, levels_won)
+			#elif levels_won > 0:
+				#for i in range(2): add_enemy.emit(5, levels_won)
 
-			reset_game(false)
+			#reset_game(false)
 		else:
 			if value > difficulty:
 				set_event()
 				difficulty = value
+				if difficulty == 4:
+					add_enemy.emit(5, 1)
+				if difficulty == 8:
+					add_enemy.emit(5, 3)
+					add_enemy.emit(5, 3)
 			difficulty_disp.text = 'Difficulty Level: %s' % difficulty
 
 var score: int = 0:
@@ -105,8 +110,8 @@ var pausable := false
 
 
 # frequently accessed nodes
-@onready var level: Label = $UI/MarginContainer2/VBoxContainer/Level
-@onready var difficulty_disp: Label = $UI/MarginContainer2/VBoxContainer/Difficulty
+@onready var level: Label = $UI/MarginContainer2/PanelContainer/VBoxContainer/Level
+@onready var difficulty_disp: Label = $UI/MarginContainer2/PanelContainer/VBoxContainer/Difficulty
 @onready var fps_display: Label = $UI/MarginContainer3/FPS
 @onready var level_up: Label = $UI/CenterBox/LevelUp
 @onready var level_up_timer: Timer = $UI/CenterBox/LevelUp/Timer
@@ -129,7 +134,6 @@ func _ready() -> void:
 	await get_tree().process_frame
 	await $Intro.done
 	$UI.visible = true
-	$UI.set_deferred('process_mode', PROCESS_MODE_INHERIT)
 	await get_tree().process_frame
 	pausable = true
 	done.emit()
@@ -147,14 +151,14 @@ func _process(delta: float) -> void:
 	fps_display.text = '%sfps' % str(round(fps))
 	if fps >= 50:
 		fps_display.label_settings.font_color = Color('#00ff00')
-		fps_display.label_settings.shadow_color = Color('#ff0000')
+		fps_display.label_settings.shadow_color = Color('#ffff00')
 	elif fps >= 30:
 		fps_display.label_settings.font_color = Color('#ffff00')
 		fps_display.label_settings.shadow_color = Color('#ff0000')
 	else:
 		fps_display.label_settings.font_color = Color('#ff0000')
 		fps_display.label_settings.shadow_color = Color('#ffff00')
-	
+
 	if pausable: time_spent += delta
 
 
@@ -174,6 +178,9 @@ func reset_game(full: bool = true) -> void:
 	laser_cooldown = 0.6
 	orb_event = 30
 	pausable = true
+	level_up_timer.stop()
+	level_up.visible = false
+	level_up_duration.stop()
 
 
 func _on_duration_timeout() -> void:
@@ -188,3 +195,4 @@ func _on_timer_timeout() -> void:
 	else:
 		level_up.label_settings.font_color = Color('#ffff00')
 		level_up.label_settings.shadow_color = Color('#ff0000')
+	level_up_timer.start()

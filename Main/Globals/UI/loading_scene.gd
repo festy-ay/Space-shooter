@@ -3,35 +3,42 @@ extends ColorRect
 
 @onready var label: Label = $Label
 
-# Called when the node enters the scene tree for the first time.
-func _ready() -> void:
-	get_tree().paused = true
-	pass # Replace with function body.
-
-
-
-#
-## Called every frame. 'delta' is the elapsed time since the previous frame.
-#func _process(delta: float) -> void:
-	#pass
-
 var red = 1
 var blue = 1
 var green = 1
-var decrease = true
+var decrease_r = true
+var decrease_g = true
+var decrease_b = true
 var node_rotation: float = 0
+var start := false
+
+
+func _ready() -> void:
+	$"../Button".restart.connect(active)
+	print('ready')
+
+
+func active():
+	start = not start
+
 
 func _physics_process(delta: float) -> void:
-	if get_tree().paused == true:
-		red += -randf_range(0.1, 0.5) * delta if decrease else randf_range(0.1, 0.5) * delta
-		blue += -randf_range(0.1, 0.5) * delta if decrease else randf_range(0.1, 0.5) * delta
-		green += -randf_range(0.1, 0.5) * delta if decrease else randf_range(0.1, 0.5) * delta
+	if start:
+		red += -randf_range(0.1, 1.0) * delta if decrease_r else randf_range(0.1, 1.0) * delta
+		green += -randf_range(0.1, 1.0) * delta if decrease_g else randf_range(0.1, 1.0) * delta
+		blue += -randf_range(0.1, 1.0) * delta if decrease_b else randf_range(0.1, 1.0) * delta
 
 		node_rotation += 10 * delta
 
-		if red <= 0: decrease = false
-		elif red >= 1: decrease = true
+		if red <= 0.2: decrease_r = false; print('using')
+		elif red >= 1: decrease_r = true
+		if green <= 0.2: decrease_g = false
+		elif green >= 1: decrease_g = true
+		if blue <= 0.2: decrease_b = false
+		elif blue >= 1: decrease_b = true
 
-		label.label_settings.shadow_color = Color(red, blue, green, 0.6)
-		label.label_settings.shadow_offset = Vector2(1,0).rotated(node_rotation)
+		label.label_settings.shadow_color = Color(red, green, blue, 0.6)
+		label.label_settings.shadow_offset = Vector2(2,0).rotated(node_rotation)
+
+		$Control/AnimatedSprite2D.material.set_shader_parameter('color', Color(red, green, blue))
  

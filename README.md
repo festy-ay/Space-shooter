@@ -43,18 +43,26 @@ Touch movement inputs in Godot are recieved as continous clicks and pointer move
 
 
 
-## Features and Rules
+## Features and Updates
 -The game only counts high scores across replays of the same gaming session and not across different gaming sessions.
 
 -There is a healing orb that nearly resembles a blue star from the background shader but is animated. It adds one health to the player and the player can only have maximum of 5 health.
 
 -There is also difficulties attached to the game starting from 1 and max of 9, along side player level that is determined by how many meteors have been destroyed since the beginning of the gaming session. As the player level increases, the laser cooldown time reduces and the laser speed increases but is mostly noticable at level 5 and above. So if you start the game from difficulty level 1 and don't score points to upgrade the player level, it becomes very hard once you reach difficulty level 4 or 5 as the difficulty level increases every minute regardless of the player's level!.
 
--The previous game feature where you can shoot multiple laser when you reach certain levels in the game hasn't been implemeted yet.
+-The previous game feature where you can shoot multiple laser when you reach certain levels in the game has now been fully implemeted!.
+
+-The loading screen when you lose the game and want to restart has also ben changed, it now has a bit of more graphical effects, the 'game paused' screen also has it's own effects.
+
+-The player sprite now has a shader the makes it blink white when hit either with a metetor or laser
+
+-There is now an enemy sprite that shoots at the player, it appears at levels 4 and 8.
 
 
 ## Errors
-Moving from pygame to GOdot has been a lot of work for me as you have to learn a lot of new and interesting concepts and how to use them, for this game in particulay the error that persists is the laser shot. It frequently shoots twice in a click when gaming and I've shecked the code for what might be the cause and haven't found anything yet.
+Moving from pygame to GOdot has been a lot of work for me as you have to learn a lot of new and interesting concepts and how to use them, for this game in particulay the error that persists is the laser shot. It frequently shoots twice in a click when gaming and I've shecked the code for what might be the cause and haven't found anything yet. 
+
+To solve this problem, I changed my methon of firing the lasers, it previously relied on a timer node's timeout signal, but for some reasons, it was firing double at certain frames so instead of that, I stopped using the timer node and instead, I use the delta time of the process function to compute the time and byt checking if the player can shoot, that was a more precise way to fire the laser which effectively solved the problem.
 
 ## Credits
 I am a learner in Godot Game engine. I am really happy to have the chance to build a game like this and am satisfied with the result.

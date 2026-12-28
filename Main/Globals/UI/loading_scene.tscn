@@ -3,7 +3,7 @@
 [ext_resource type="FontFile" uid="uid://bt1h6268yj4o3" path="res://Font/DejaVuSans.ttf" id="1_mb5pn"]
 [ext_resource type="Script" uid="uid://kdrvkke7uwjq" path="res://Globals/UI/loading_scene.gd" id="1_teq38"]
 [ext_resource type="Texture2D" uid="uid://b0uo723qffj27" path="res://Images/Spaceship/1.png" id="2_k0x45"]
-[ext_resource type="Shader" uid="uid://46rl618ssbhx" path="res://Player/player.gdshader" id="3_a52at"]
+[ext_resource type="Shader" uid="uid://cvprmrahl8r5p" path="res://Shaders/sprite.gdshader" id="3_a52at"]
 [ext_resource type="Texture2D" uid="uid://c0f17dv58efba" path="res://Images/Spaceship/2.png" id="3_teq38"]
 [ext_resource type="Texture2D" uid="uid://bfcg84x7tuuts" path="res://Images/Spaceship/3.png" id="4_a52at"]
 [ext_resource type="Texture2D" uid="uid://2rx3fb1ybrot" path="res://Images/Spaceship/4.png" id="5_cq8w5"]
@@ -86,4 +86,4 @@ material = SubResource("ShaderMaterial_xns7j")
 scale = Vector2(0.4, 0.4)
 sprite_frames = SubResource("SpriteFrames_df3pf")
 autoplay = "default"
-frame_progress = 0.063198715
+frame_progress = 0.8931198

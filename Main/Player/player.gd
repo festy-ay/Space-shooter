@@ -2,7 +2,7 @@ extends CharacterBody2D
 class_name Spaceship
 
 
-signal laser(pos: Vector2, shooter)
+signal laser(pos: Vector2, shooter: CharacterBody2D, reverse_direction: bool)
 var mouse: bool = true
 var can_laser: bool = false
 const SPEED := 300.0

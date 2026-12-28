@@ -21,3 +21,10 @@ func _on_body_entered(body: Node2D) -> void:
 	if 'hit' in body:
 		body.hit(hit_value)
 	queue_free()
+
+@onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
+
+func  hit():
+	sprite.material.set_shader_parameter("progress", 1)
+	await get_tree().create_timer(0.2).timeout
+	sprite.material.set_shader_parameter("progress", 0)

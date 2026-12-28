@@ -13,6 +13,7 @@ func _ready() -> void:
 func hit() -> void:
 	Global.score += 1
 	$Explosion.play()
+	super()
 	await explode()
 	queue_free()
 
