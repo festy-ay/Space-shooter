@@ -5,6 +5,7 @@ signal done
 signal event_change
 signal reset
 signal game_lost
+signal add_enemy(health, level)
 
 
 # Downloaded assets at runtime
@@ -16,6 +17,8 @@ var game_music: AudioStream
 
 
 # Set global variables to be used across scenes
+var levels_won: int = 0
+
 var player_health := 5:
 	set(value):
 		if value > 5:
@@ -53,6 +56,17 @@ var difficulty: int = 1:
 	set(value):
 		if value >= 9:
 			difficulty_disp.text = 'Difficulty Level: max'
+			levels_won += 1
+			if levels_won >= 8:
+				for i in range(8): add_enemy.emit(5, levels_won)
+			elif levels_won >= 5:
+				for i in range(5): add_enemy.emit(5, levels_won)
+			elif levels_won >= 3:
+				for i in range(3): add_enemy.emit(5, levels_won)
+			elif levels_won > 0:
+				for i in range(2): add_enemy.emit(5, levels_won)
+
+			reset_game(false)
 		else:
 			if value > difficulty:
 				set_event()
@@ -90,7 +104,7 @@ var player_pos
 var pausable := false
 
 
-#regularly accessed nodes
+# frequently accessed nodes
 @onready var level: Label = $UI/MarginContainer2/VBoxContainer/Level
 @onready var difficulty_disp: Label = $UI/MarginContainer2/VBoxContainer/Difficulty
 @onready var fps_display: Label = $UI/MarginContainer3/FPS
@@ -144,25 +158,21 @@ func _process(delta: float) -> void:
 	if pausable: time_spent += delta
 
 
-func reset_game() -> void:
-	reset.emit()
-
-	player_health = 5
-
-	time_spent = 0.0
+func reset_game(full: bool = true) -> void:
+	if full:
+		reset.emit()
+		player_health = 5
+		time_spent = 0.0
+		difficulty = 1
+		high_score = score
+		score = 0
+		next_level = 20
+		meteor_event = 1.1
 
 	current_level = 0
-	difficulty = 1
-
-	high_score = score
-	score = 0
-	next_level = 20
-
 	laser_speed = 600
 	laser_cooldown = 0.6
-	meteor_event = 1.1
 	orb_event = 30
-
 	pausable = true
 
 

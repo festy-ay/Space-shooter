@@ -2,22 +2,48 @@
 
 [ext_resource type="PackedScene" uid="uid://c8pfw2hu4ivnh" path="res://Player/player.tscn" id="1_m0xm6"]
 [ext_resource type="Script" uid="uid://blbu3y5pj08wi" path="res://Sprites/Enemy/enemy.gd" id="2_j8osf"]
-[ext_resource type="Shader" uid="uid://46rl618ssbhx" path="res://Player/player.gdshader" id="2_rlg7c"]
+[ext_resource type="Shader" uid="uid://cvprmrahl8r5p" path="res://Shaders/sprite.gdshader" id="3_atn2s"]
+[ext_resource type="Texture2D" uid="uid://b0uo723qffj27" path="res://Images/Spaceship/1.png" id="4_atn2s"]
+[ext_resource type="Texture2D" uid="uid://c0f17dv58efba" path="res://Images/Spaceship/2.png" id="5_ujorb"]
+[ext_resource type="Texture2D" uid="uid://bfcg84x7tuuts" path="res://Images/Spaceship/3.png" id="6_w2413"]
+[ext_resource type="Texture2D" uid="uid://2rx3fb1ybrot" path="res://Images/Spaceship/4.png" id="7_ujorb"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_j8osf"]
-shader = ExtResource("2_rlg7c")
-shader_parameter/color = Color(0.78431374, 0.78431374, 0.78431374, 1)
+shader = ExtResource("3_atn2s")
+shader_parameter/color = Color(0.9019608, 0.9019608, 0.9019608, 1)
 shader_parameter/progress = 0.0
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_guhao"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("4_atn2s")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_ujorb")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_w2413")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_ujorb")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 10.0
+}]
 
 [node name="Enemy" unique_id=1156402483 instance=ExtResource("1_m0xm6")]
 collision_layer = 16
+collision_mask = 16
 script = ExtResource("2_j8osf")
 
 [node name="AnimatedSprite2D" parent="." index="1" unique_id=257847242]
 self_modulate = Color(1, 0.40784314, 1, 1)
 material = SubResource("ShaderMaterial_j8osf")
-frame = 1
-frame_progress = 0.6338962
+sprite_frames = SubResource("SpriteFrames_guhao")
+animation = &"default"
+frame_progress = 0.0074347225
 
 [node name="ProgressBar" type="ProgressBar" parent="AnimatedSprite2D" index="0" unique_id=366097839]
 self_modulate = Color(1, 0.16862746, 0.105882354, 1)
@@ -30,3 +56,4 @@ offset_right = -35.66667
 offset_bottom = -263.5
 grow_horizontal = 2
 show_percentage = false
+metadata/_edit_use_anchors_ = true

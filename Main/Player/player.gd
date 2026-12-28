@@ -53,11 +53,10 @@ func _process(delta: float) -> void:
 			laser.emit($LaserStartPositions/Marker2D3.global_position, self)
 			laser.emit($LaserStartPositions/Marker2D4.global_position, self)
 			laser.emit($LaserStartPositions/Marker2D5.global_position, self)
-
 		await get_tree().process_frame
 
 	global_position.x = max(0, min(global_position.x, get_viewport_rect().size.x))
-	
+
 	if Global.time_spent > 0 and not can_laser:
 		last_laser_time += delta
 		if last_laser_time >= Global.laser_cooldown:
@@ -71,5 +70,5 @@ func hit(value):
 	Global.player_health += value
 	$Damage.play()
 	$AnimatedSprite2D.material.set_shader_parameter("progress", 1)
-	await get_tree().create_timer(0.5).timeout
+	await get_tree().create_timer(0.2).timeout
 	$AnimatedSprite2D.material.set_shader_parameter("progress", 0)

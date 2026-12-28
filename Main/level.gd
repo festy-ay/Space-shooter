@@ -10,6 +10,7 @@ func _ready() -> void:
 	await Global.done
 	$FallingObjects.set_deferred('process_mode', PROCESS_MODE_INHERIT)
 	Global.event_change.connect(_on_global_event_change)
+	Global
 
 
 func _on_global_event_change() -> void:

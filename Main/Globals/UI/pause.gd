@@ -24,16 +24,19 @@ func _ready() -> void:
 	_panel_stylebox = pause.get_theme_stylebox("panel").duplicate()
 	pause.add_theme_stylebox_override("panel", _panel_stylebox)
 
+@onready var loading: ColorRect = $"../LoadingScene"
+@onready var color_rect: ColorRect = $"../ColorRect"
+@onready var game_over: Label = $"../CenterBox/GameOver"
 
 func reload() -> void:
 	if Input.is_action_just_pressed("attack"):
-		$"../ColorRect".visible = true
-		$"../CenterBox/GameOver".visible = false
-		$"../CenterBox/Loading".visible = true
+		color_rect.visible = true
+		game_over.visible = false
+		loading.visible = true
 		Global.reset_game()
 		await get_tree().create_timer(0.5).timeout
-		$"../CenterBox/Loading".visible = false
-		$"../ColorRect".visible = false
+		loading.visible = false
+		color_rect.visible = false
 		get_tree().paused = false
 		Global.pausable = true
 
