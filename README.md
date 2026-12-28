@@ -1,6 +1,7 @@
 ![Game Loading](Screenshots/loading.png)
 ![Game Loading](Screenshots/done_loading.png)
 ![Game](Screenshots/game_f.png)
+![Game Paused](Screenshots/game_p.png)
 
 This is a space shooter game created in Godot Game Engine. 
 The demo is available to try [here](https://festy-ay.github.io/Space-shooter/) !.
