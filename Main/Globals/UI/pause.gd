@@ -41,17 +41,16 @@ func reload() -> void:
 var red = 1
 var blue = 1
 var green = 1
-var increase = false
+var decrease = true
 
 func _physics_process(delta: float) -> void:
 	if get_tree().paused == true:
-		red += -0.5 * delta if increase else 0.5 * delta
-		blue += -0.5 * delta if increase else 0.5 * delta
-		green += -0.5 * delta if increase else 0.5 * delta
+		red += -randf_range(0.1, 0.5) * delta if decrease else randf_range(0.1, 0.5) * delta
+		blue += -randf_range(0.1, 0.5) * delta if decrease else randf_range(0.1, 0.5) * delta
+		green += -randf_range(0.1, 0.5) * delta if decrease else randf_range(0.1, 0.5) * delta
 
-		if red <= 0: increase = true
-		elif red >= 1: increase = false
+		if red <= 0: decrease = false
+		elif red >= 1: decrease = true
 
 		_panel_stylebox.border_color = Color(red, blue, green, 0.8)
 		_panel_stylebox.shadow_color = Color(red, blue, green, 0.6)
-		pause.add_theme_stylebox_override("panel", _panel_stylebox)
