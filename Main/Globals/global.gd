@@ -42,9 +42,9 @@ var time_spent := 0.0:
 var current_level: int = 0:
 	set(value):
 		if value >= 10:
-			$UI/MarginContainer2/VBoxContainer/Level.text = 'Player Level: max'
+			level.text = 'Player Level: max'
 		else:
-			$UI/MarginContainer2/VBoxContainer/Level.text = 'Player Level: %s' % current_level
+			level.text = 'Player Level: %s' % current_level
 			level_up.visible = true
 			level_up_duration.start()
 			level_up_timer.start()
@@ -52,12 +52,12 @@ var current_level: int = 0:
 var difficulty: int = 1:
 	set(value):
 		if value >= 9:
-			$UI/MarginContainer2/VBoxContainer/Difficulty.text = 'Difficulty Level: max'
+			difficulty_disp.text = 'Difficulty Level: max'
 		else:
 			if value > difficulty:
 				set_event()
 				difficulty = value
-			$UI/MarginContainer2/VBoxContainer/Difficulty.text = 'Difficulty Level: %s' % difficulty
+			difficulty_disp.text = 'Difficulty Level: %s' % difficulty
 
 var score: int = 0:
 	set(value):
@@ -91,17 +91,12 @@ var pausable := false
 
 
 #regularly accessed nodes
+@onready var level: Label = $UI/MarginContainer2/VBoxContainer/Level
+@onready var difficulty_disp: Label = $UI/MarginContainer2/VBoxContainer/Difficulty
 @onready var fps_display: Label = $UI/MarginContainer3/FPS
 @onready var level_up: Label = $UI/CenterBox/LevelUp
 @onready var level_up_timer: Timer = $UI/CenterBox/LevelUp/Timer
 @onready var level_up_duration: Timer = $UI/CenterBox/LevelUp/Duration
-@onready var game_over: Label = $UI/CenterBox/GameOver
-@onready var reloading: Label = $UI/CenterBox/Loading
-@onready var paused_2: Label = $UI/Pause/Paused2
-@onready var paused: Label = $UI/Pause/Paused
-#@onready var level: Label = $UI/MarginContainer2/VBoxContainer/Level
-#@onready var difficulty_display: Label = $UI/MarginContainer2/VBoxContainer/Difficulty
-
 
 
 func set_event() -> void:
@@ -134,8 +129,19 @@ func game_sound():
 
 
 func _process(delta: float) -> void:
-		$UI/MarginContainer3/FPS.text = '%sfps' % str(round(Engine.get_frames_per_second()))
-		if pausable: time_spent += delta
+	var fps = Engine.get_frames_per_second()
+	fps_display.text = '%sfps' % str(round(fps))
+	if fps >= 50:
+		fps_display.label_settings.font_color = Color('#00ff00')
+		fps_display.label_settings.shadow_color = Color('#ff0000')
+	elif fps >= 30:
+		fps_display.label_settings.font_color = Color('#ffff00')
+		fps_display.label_settings.shadow_color = Color('#ff0000')
+	else:
+		fps_display.label_settings.font_color = Color('#ff0000')
+		fps_display.label_settings.shadow_color = Color('#ffff00')
+	
+	if pausable: time_spent += delta
 
 
 func reset_game() -> void:

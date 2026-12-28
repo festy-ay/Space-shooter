@@ -7,6 +7,23 @@
 [ext_resource type="Script" uid="uid://cskjbh3vs1o84" path="res://Globals/UI/pause.gd" id="5_l2n68"]
 [ext_resource type="FontFile" uid="uid://bt1h6268yj4o3" path="res://Font/DejaVuSans.ttf" id="5_s1c16"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_df3pf"]
+bg_color = Color(0.3137255, 0.3137255, 0.3137255, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0, 0, 0, 1)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
+expand_margin_left = 15.0
+expand_margin_top = 15.0
+expand_margin_right = 15.0
+expand_margin_bottom = 15.0
+shadow_size = 25
+
 [sub_resource type="LabelSettings" id="LabelSettings_l2n68"]
 font = ExtResource("5_s1c16")
 font_size = 70
@@ -147,7 +164,7 @@ icon = ExtResource("4_l2n68")
 flat = true
 script = ExtResource("5_l2n68")
 
-[node name="Pause" type="VBoxContainer" parent="." unique_id=1564488166]
+[node name="PanelContainer" type="PanelContainer" parent="." unique_id=437442606]
 visible = false
 layout_mode = 1
 anchors_preset = 8
@@ -155,20 +172,24 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -20.0
-offset_top = -20.0
-offset_right = 20.0
-offset_bottom = 20.0
+offset_left = -556.5
+offset_top = -377.0
+offset_right = 556.5
+offset_bottom = 377.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_df3pf")
 
-[node name="Paused2" type="Label" parent="Pause" unique_id=1276845189]
+[node name="Pause" type="VBoxContainer" parent="PanelContainer" unique_id=1564488166]
+layout_mode = 2
+
+[node name="Paused2" type="Label" parent="PanelContainer/Pause" unique_id=1276845189]
 layout_mode = 2
 text = "Game Paused"
 label_settings = ExtResource("2_vserf")
 horizontal_alignment = 1
 
-[node name="Paused" type="Label" parent="Pause" unique_id=709518]
+[node name="Paused" type="Label" parent="PanelContainer/Pause" unique_id=709518]
 layout_mode = 2
 text = "Controls:
 - Move the mouse pointer or use 'A'-'D' keys or left & right arrow keys to move the spaceship sideways
