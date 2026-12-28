@@ -219,7 +219,6 @@ _data = {
 
 [node name="Meteor" unique_id=1856942273 instance=ExtResource("1_xa25r")]
 collision_layer = 2
-collision_mask = 9
 script = ExtResource("2_ynmvh")
 hit_value = -1
 

@@ -14,7 +14,19 @@ collision_layer = 16
 script = ExtResource("2_j8osf")
 
 [node name="AnimatedSprite2D" parent="." index="1" unique_id=257847242]
-modulate = Color(1, 0.40784314, 1, 1)
+self_modulate = Color(1, 0.40784314, 1, 1)
 material = SubResource("ShaderMaterial_j8osf")
 frame = 1
 frame_progress = 0.6338962
+
+[node name="ProgressBar" type="ProgressBar" parent="AnimatedSprite2D" index="0" unique_id=366097839]
+self_modulate = Color(1, 0.16862746, 0.105882354, 1)
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -172.33333
+offset_top = -276.66666
+offset_right = -35.66667
+offset_bottom = -263.5
+grow_horizontal = 2
+show_percentage = false

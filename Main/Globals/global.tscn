@@ -2,12 +2,20 @@
 
 [ext_resource type="Script" uid="uid://l4jqwj4br88m" path="res://Globals/global.gd" id="1_2n7ea"]
 [ext_resource type="PackedScene" uid="uid://d270124ja0a55" path="res://Globals/UI/ui.tscn" id="2_24ueu"]
+[ext_resource type="FontFile" uid="uid://bt1h6268yj4o3" path="res://Font/DejaVuSans.ttf" id="3_j2ol6"]
 [ext_resource type="LabelSettings" uid="uid://c7r871p8gg5j4" path="res://Globals/game_text.tres" id="3_otx6x"]
 [ext_resource type="Script" uid="uid://ddh3b2eyerpu2" path="res://Globals/Intro/intro.gd" id="5_c0pxt"]
 [ext_resource type="Texture2D" uid="uid://0g8kywai4on1" path="res://Images/icon.png" id="6_24ueu"]
 [ext_resource type="Script" uid="uid://cr7wj4cqq0onr" path="res://Globals/Intro/game_name.gd" id="7_24ueu"]
 [ext_resource type="PackedScene" uid="uid://dvxay36kxfqt7" path="res://Shader/sapce_bg.tscn" id="7_otx6x"]
 [ext_resource type="PackedScene" uid="uid://df3quhvyooptw" path="res://Globals/LoadingScreen/loading_screen.tscn" id="9_otx6x"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_n8viv"]
+font = ExtResource("3_j2ol6")
+font_size = 70
+font_color = Color(0.91764706, 1, 0, 1)
+shadow_size = 2
+shadow_color = Color(1, 0, 0, 1)
 
 [node name="CanvasLayer" type="CanvasLayer" unique_id=1257686637]
 script = ExtResource("1_2n7ea")
@@ -16,6 +24,13 @@ script = ExtResource("1_2n7ea")
 process_mode = 4
 visible = false
 mouse_default_cursor_shape = 3
+
+[node name="LevelUp" parent="UI/CenterBox" parent_id_path=PackedInt32Array(1621771424, 1189844535) index="2" unique_id=756132556]
+text = "Level Up!!!"
+label_settings = SubResource("LabelSettings_n8viv")
+
+[node name="Duration" parent="UI/CenterBox/LevelUp" index="1" unique_id=2104304619]
+one_shot = true
 
 [node name="Intro" type="Control" parent="." unique_id=982021755]
 process_mode = 4
@@ -123,3 +138,8 @@ process_mode = 4
 [node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=983488112]
 process_mode = 3
 autoplay = true
+
+[connection signal="timeout" from="UI/CenterBox/LevelUp/Timer" to="." method="_on_timer_timeout"]
+[connection signal="timeout" from="UI/CenterBox/LevelUp/Duration" to="." method="_on_duration_timeout"]
+
+[editable path="UI"]

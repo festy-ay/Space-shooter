@@ -4,6 +4,7 @@ extends CanvasLayer
 signal done
 signal event_change
 signal reset
+signal game_lost
 
 
 # Downloaded assets at runtime
@@ -24,6 +25,7 @@ var player_health := 5:
 			get_tree().paused = true
 			$UI/CenterBox/GameOver.visible = true
 			pausable = false
+			game_lost.emit()
 
 		for child in $UI/PlayerLife.get_children(): child.visible = false
 		for i in range(value): get_node('UI/PlayerLife/TextureRect%s' % (i + 1)).visible = true
@@ -43,7 +45,9 @@ var current_level: int = 0:
 			$UI/MarginContainer2/VBoxContainer/Level.text = 'Player Level: max'
 		else:
 			$UI/MarginContainer2/VBoxContainer/Level.text = 'Player Level: %s' % current_level
-			$UI.
+			level_up.visible = true
+			level_up_duration.start()
+			level_up_timer.start()
 		current_level = value
 var difficulty: int = 1:
 	set(value):
@@ -84,6 +88,20 @@ var orb_event := 30
 var player_pos
 
 var pausable := false
+
+
+#regularly accessed nodes
+@onready var fps_display: Label = $UI/MarginContainer3/FPS
+@onready var level_up: Label = $UI/CenterBox/LevelUp
+@onready var level_up_timer: Timer = $UI/CenterBox/LevelUp/Timer
+@onready var level_up_duration: Timer = $UI/CenterBox/LevelUp/Duration
+@onready var game_over: Label = $UI/CenterBox/GameOver
+@onready var reloading: Label = $UI/CenterBox/Loading
+@onready var paused_2: Label = $UI/Pause/Paused2
+@onready var paused: Label = $UI/Pause/Paused
+#@onready var level: Label = $UI/MarginContainer2/VBoxContainer/Level
+#@onready var difficulty_display: Label = $UI/MarginContainer2/VBoxContainer/Difficulty
+
 
 
 func set_event() -> void:
@@ -140,3 +158,17 @@ func reset_game() -> void:
 	orb_event = 30
 
 	pausable = true
+
+
+func _on_duration_timeout() -> void:
+	level_up.visible = false
+	level_up_timer.stop()
+
+
+func _on_timer_timeout() -> void:
+	if level_up.label_settings.font_color != Color('#ff0000'):
+		level_up.label_settings.font_color = Color('#ff0000')
+		level_up.label_settings.shadow_color = Color('#ffff00')
+	else:
+		level_up.label_settings.font_color = Color('#ffff00')
+		level_up.label_settings.shadow_color = Color('#ff0000')

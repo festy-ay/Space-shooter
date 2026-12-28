@@ -262,4 +262,7 @@ label_settings = SubResource("LabelSettings_bn5jc")
 [node name="Timer" type="Timer" parent="CenterBox/LevelUp" unique_id=986307273]
 wait_time = 0.125
 
+[node name="Duration" type="Timer" parent="CenterBox/LevelUp" unique_id=2104304619]
+wait_time = 2.0
+
 [connection signal="pressed" from="Button" to="Button" method="_on_pressed"]
